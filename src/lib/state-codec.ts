@@ -147,7 +147,17 @@ function isUploadedFile(value: unknown): value is UploadedFile {
     value.size >= 0 &&
     isOptionalString(value.subjectId) &&
     isString(value.uploadedAt) &&
-    (value.status === "processing" || value.status === "ready" || value.status === "error")
+    (value.status === "processing" || value.status === "ready" || value.status === "error") &&
+    (value.kind === undefined ||
+      value.kind === "pdf" ||
+      value.kind === "image" ||
+      value.kind === "powerpoint" ||
+      value.kind === "text") &&
+    isOptionalString(value.extractedText) &&
+    (value.pageCount === undefined ||
+      (isNumber(value.pageCount) && Number.isInteger(value.pageCount) && value.pageCount > 0)) &&
+    (value.textTruncated === undefined || typeof value.textTruncated === "boolean") &&
+    isOptionalString(value.errorMessage)
   );
 }
 

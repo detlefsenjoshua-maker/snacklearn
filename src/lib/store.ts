@@ -27,8 +27,19 @@ interface AppStore extends AppState {
   addEvent: (event: Omit<CalendarEvent, "id">) => void;
   removeEvent: (id: string) => void;
   addSession: (session: Omit<StudySession, "id">) => void;
-  addFile: (file: Omit<UploadedFile, "id" | "uploadedAt">) => void;
+  addFile: (file: Omit<UploadedFile, "id" | "uploadedAt">) => string;
   updateFileStatus: (id: string, status: UploadedFile["status"]) => void;
+  updateFileResult: (
+    id: string,
+    result:
+      | {
+          status: "ready";
+          extractedText: string;
+          pageCount?: number;
+          textTruncated?: boolean;
+        }
+      | { status: "error"; errorMessage: string }
+  ) => void;
   removeFile: (id: string) => void;
   setDailyGoal: (minutes: number) => void;
   setPreferredUnitDuration: (duration: UnitDuration) => void;
@@ -165,17 +176,27 @@ export const useAppStore = create<AppStore>()(
           sessions: [...state.sessions, { ...session, id: uid() }],
         })),
 
-      addFile: (file) =>
+      addFile: (file) => {
+        const id = uid();
         set((state) => ({
           files: [
             ...state.files,
-            { ...file, id: uid(), uploadedAt: new Date().toISOString() },
+            { ...file, id, uploadedAt: new Date().toISOString() },
           ],
-        })),
+        }));
+        return id;
+      },
 
       updateFileStatus: (id, status) =>
         set((state) => ({
           files: state.files.map((f) => (f.id === id ? { ...f, status } : f)),
+        })),
+
+      updateFileResult: (id, result) =>
+        set((state) => ({
+          files: state.files.map((file) =>
+            file.id === id ? { ...file, ...result } : file
+          ),
         })),
 
       removeFile: (id) =>

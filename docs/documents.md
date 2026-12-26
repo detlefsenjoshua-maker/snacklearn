@@ -1,0 +1,27 @@
+# Dokumentenverarbeitung
+
+## Schritt 5a – implementiert
+
+- Drag & Drop und Dateiauswahl über `react-dropzone`.
+- Validierung von Dateiendung/MIME-Typ, leeren Dateien und einer Größe von maximal 15 MB.
+- PDF-Textextraktion mit `pdfjs-dist` im Legacy-Build. Die Bibliothek und der Worker werden erst bei der Verarbeitung geladen; Turbopack emittiert den Worker als statisches Asset.
+- Die PDF-Standardfonts liegen einschließlich ihrer Lizenzdateien unter `public/standard_fonts/`.
+- TXT- und Markdown-Dateien werden direkt als Text gelesen.
+- Extrahierter Text, Seitenzahl, Verarbeitungsstatus und Fehlermeldungen werden in der Dateiliste angezeigt. Eine Textvorschau ist aufklappbar.
+- Jeder Upload erhält sofort eine eigene ID; parallele Verarbeitungen überschreiben sich nicht mehr.
+
+## Speichergrenze
+
+Der extrahierte Text wird derzeit zusammen mit dem übrigen Zustand im localStorage gespeichert. Pro Datei werden höchstens 100.000 Zeichen persistiert. Kürzungen sind im Datensatz mit `textTruncated: true` gekennzeichnet und in der Oberfläche sichtbar. Die Originaldatei wird nicht dauerhaft gespeichert.
+
+Für große Dokumente und die spätere KI-Verarbeitung sind IndexedDB beziehungsweise ein serverseitiger Objekt-Speicher erforderlich. Dann kann der vollständige Text ohne localStorage-Limit verarbeitet und migriert werden.
+
+## Noch nicht implementiert
+
+- OCR für Fotos und eingescannte PDFs.
+- PPT-/PPTX-Textextraktion.
+- Virenprüfung und serverseitige Upload-Validierung.
+- Automatische Generierung von Lerneinheiten, Quizfragen und Wiederholungskarten aus dem Text.
+- Dauerhafte Ablage der Originaldateien.
+
+Dateien, die noch nicht verarbeitbare Formate haben, erhalten einen sichtbaren Fehlerstatus statt eines vorgetäuschten Erfolgs.

@@ -1,5 +1,7 @@
 export type UnitDuration = 5 | 10;
 
+export type DocumentKind = "pdf" | "image" | "powerpoint" | "text";
+
 export type SubjectColor =
   | "blue"
   | "green"
@@ -77,6 +79,11 @@ export interface UploadedFile {
   subjectId?: string;
   uploadedAt: string;
   status: "processing" | "ready" | "error";
+  kind?: DocumentKind;
+  extractedText?: string;
+  pageCount?: number;
+  textTruncated?: boolean;
+  errorMessage?: string;
 }
 
 export interface AppState {
