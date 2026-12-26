@@ -2,16 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
+import { UploadCloud } from "lucide-react";
 import {
-  AlertCircle,
-  CheckCircle2,
-  File as FileTypeIcon,
-  FileText,
-  Image as ImageIcon,
-  Loader2,
-  UploadCloud,
-  X,
-} from "lucide-react";
+  DOCUMENT_PREVIEW_CHARACTERS,
+  deleteDocument,
+  saveDocument,
+} from "@/lib/documents/document-storage";
 import { processDocumentFile } from "@/lib/documents/process";
 import {
   getDocumentKind,
@@ -20,6 +16,7 @@ import {
 } from "@/lib/documents/validation";
 import { useAppStore } from "@/lib/store";
 import type { DocumentKind } from "@/lib/types";
+import { UploadedFileItem } from "./UploadedFileItem";
 
 const ACCEPTED_TYPES = {
   "application/pdf": [".pdf"],
@@ -30,18 +27,6 @@ const ACCEPTED_TYPES = {
   "text/markdown": [".md"],
 };
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function FileIcon({ type }: { type: string }) {
-  if (type.includes("pdf")) return <FileText className="h-5 w-5 text-rose-500" />;
-  if (type.includes("image")) return <ImageIcon className="h-5 w-5 text-blue-500" />;
-  return <FileTypeIcon className="h-5 w-5 text-amber-500" />;
-}
-
 function errorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
@@ -51,6 +36,7 @@ function errorMessage(error: unknown): string {
 export function DropZone() {
   const { subjects, files, addFile, updateFileResult, removeFile } = useAppStore();
   const [subjectId, setSubjectId] = useState("");
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
   const onDrop = useCallback(
     (acceptedFiles: File[], rejections: FileRejection[]) => {
@@ -100,8 +86,21 @@ export function DropZone() {
         });
 
         void processDocumentFile(file, kind)
-          .then((result) => {
-            updateFileResult(id, { status: "ready", ...result });
+          .then(async (result) => {
+            if (!useAppStore.getState().files.some((item) => item.id === id)) return;
+            const textStorage = await saveDocument(id, file, result.extractedText);
+            if (!useAppStore.getState().files.some((item) => item.id === id)) {
+              await deleteDocument(id);
+              return;
+            }
+            updateFileResult(id, {
+              status: "ready",
+              extractedText: result.extractedText.slice(0, DOCUMENT_PREVIEW_CHARACTERS),
+              pageCount: result.pageCount,
+              textTruncated: result.extractedText.length > DOCUMENT_PREVIEW_CHARACTERS,
+              textStorage,
+              originalFileAvailable: true,
+            });
           })
           .catch((error: unknown) => {
             updateFileResult(id, { status: "error", errorMessage: errorMessage(error) });
@@ -109,6 +108,19 @@ export function DropZone() {
       }
     },
     [addFile, subjectId, updateFileResult]
+  );
+
+  const handleRemove = useCallback(
+    async (id: string) => {
+      setRemoveError(null);
+      try {
+        await deleteDocument(id);
+        removeFile(id);
+      } catch (error) {
+        setRemoveError(errorMessage(error));
+      }
+    },
+    [removeFile]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -159,11 +171,17 @@ export function DropZone() {
               oder klicken zum Auswählen – PDF, TXT, MD, PPT, PPTX, PNG, JPG; maximal 15 MB
             </p>
             <p className="mt-2 text-xs text-zinc-400">
-              PDF, Text, PPTX und Bilder werden lokal verarbeitet. Die KI-Generierung folgt später.
+              Verarbeitung und Dokumentenablage erfolgen lokal. Die KI-Generierung folgt später.
             </p>
           </>
         )}
       </div>
+
+      {removeError && (
+        <p role="alert" className="text-sm text-rose-600">
+          Datei konnte nicht entfernt werden: {removeError}
+        </p>
+      )}
 
       {files.length > 0 && (
         <div>
@@ -171,71 +189,14 @@ export function DropZone() {
             Hochgeladene Dateien
           </h3>
           <div className="space-y-2">
-            {files.map((file) => {
-              const subject = subjects.find((item) => item.id === file.subjectId);
-              return (
-                <div
-                  key={file.id}
-                  className="rounded-xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900"
-                >
-                  <div className="flex items-center gap-3">
-                    <FileIcon type={file.type} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{file.name}</p>
-                      <p className="text-xs text-zinc-500">
-                        {formatSize(file.size)}
-                        {subject ? ` · ${subject.shortName}` : ""}
-                        {file.pageCount ? ` · ${file.pageCount} Seiten` : ""}
-                      </p>
-                    </div>
-                    {file.status === "processing" && (
-                      <span className="flex items-center gap-1 text-xs text-amber-600">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Verarbeite…
-                      </span>
-                    )}
-                    {file.status === "ready" && (
-                      <span className="flex items-center gap-1 text-xs text-green-600">
-                        <CheckCircle2 className="h-4 w-4" />
-                        Text bereit
-                      </span>
-                    )}
-                    {file.status === "error" && (
-                      <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
-                    )}
-                    <button
-                      onClick={() => removeFile(file.id)}
-                      className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-rose-600 dark:hover:bg-zinc-800"
-                      aria-label="Datei entfernen"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  {file.errorMessage && (
-                    <p role="alert" className="mt-2 text-xs text-rose-600">
-                      {file.errorMessage}
-                    </p>
-                  )}
-                  {file.extractedText && (
-                    <details className="mt-3 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/50">
-                      <summary className="cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300">
-                        Extrahierten Text anzeigen
-                      </summary>
-                      {file.textTruncated && (
-                        <p className="mt-2 text-xs text-amber-600">
-                          Der gespeicherte Text wurde aus Speichergründen gekürzt.
-                        </p>
-                      )}
-                      <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                        {file.extractedText.slice(0, 5000)}
-                        {file.extractedText.length > 5000 ? "\n…" : ""}
-                      </pre>
-                    </details>
-                  )}
-                </div>
-              );
-            })}
+            {files.map((file) => (
+              <UploadedFileItem
+                key={file.id}
+                file={file}
+                subject={subjects.find((item) => item.id === file.subjectId)}
+                onRemove={handleRemove}
+              />
+            ))}
           </div>
         </div>
       )}

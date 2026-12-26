@@ -59,7 +59,9 @@ test("erhält Upload-Metadaten beim versionierten Export", () => {
         kind: "pdf",
         extractedText: "BWL",
         pageCount: 2,
-        textTruncated: false,
+        textTruncated: true,
+        textStorage: "indexeddb",
+        originalFileAvailable: true,
       },
     ],
     dailyGoalMinutes: 50,
@@ -67,4 +69,13 @@ test("erhält Upload-Metadaten beim versionierten Export", () => {
   };
 
   assert.deepEqual(parseAppState(serializeAppState(state)), state);
+
+  const invalidState = {
+    ...state,
+    files: [{ ...state.files[0], textStorage: "unbekannt" }],
+  };
+  assert.throws(
+    () => parseAppState(JSON.stringify(invalidState)),
+    /gültigen Snacklearn-Datenstand/
+  );
 });

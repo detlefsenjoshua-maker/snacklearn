@@ -1,6 +1,7 @@
 export type UnitDuration = 5 | 10;
 
 export type DocumentKind = "pdf" | "image" | "powerpoint" | "text";
+export type DocumentStorageKind = "indexeddb" | "memory" | "localStorage";
 
 export type SubjectColor =
   | "blue"
@@ -83,6 +84,8 @@ export interface UploadedFile {
   extractedText?: string;
   pageCount?: number;
   textTruncated?: boolean;
+  textStorage?: DocumentStorageKind;
+  originalFileAvailable?: boolean;
   errorMessage?: string;
 }
 

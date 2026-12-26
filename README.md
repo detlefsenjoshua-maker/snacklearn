@@ -6,12 +6,12 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 
 - **Dashboard** – Tagesziel (standardmäßig 50 Min) mit grafischer Wochenübersicht, Fortschritt pro Fach, fällige Wiederholungen und anstehende Termine
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
-- **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet
+- **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit typischen Denkfehlern (**Active Recall**) und Karteikarten nach dem **SM-2-Algorithmus** (**Spaced Repetition**)
 - **Kalender** – Lernplan mit **Klausurerterminen und Abgaben**, pro Fach filterbar
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
 - **PWA** – auf Android-Geräten als App installierbar
-- **Datensicherung** – versionierter JSON-Export und validierter Import unter `/einstellungen`
+- **Datensicherung** – versionierter JSON-Export und validierter Import unter `/einstellungen`; zunächst für Metadaten und Textvorschauen, nicht für IndexedDB-Blobs/Volltexte
 - **Auth-Vorbereitung** – `/login`, Login-/Logout-Controls und geschützte `/api/state`-Route; ohne Supabase-Konfiguration bleibt die Cloud-Anbindung deaktiviert
 
 ## Entwicklung
@@ -31,7 +31,7 @@ npm run lint     # ESLint
 | Framework  | Next.js 16 (App Router)              |
 | Sprache    | TypeScript                           |
 | Styling    | Tailwind CSS 4                       |
-| State      | Zustand (mit localStorage-Persistenz)|
+| State      | Zustand/localStorage für Metadaten, IndexedDB für Dokumente |
 | Backend    | Supabase-Adapter und lokale Auth-Grundlagen; noch nicht verbunden |
 | Diagramme  | Recharts                             |
 | Upload     | react-dropzone, pdfjs-dist, JSZip, fast-xml-parser, tesseract.js |
@@ -61,7 +61,7 @@ src/
     ├── state-codec.ts       # Validierung und Versionierung des Datenstands
     ├── persistence.ts       # Browser-Export und -Import
     ├── server/              # Repository-Verträge, JSON- und Supabase-Adapter
-    ├── documents/           # Validierung, PDF-/PPTX-Extraktion und lokale OCR
+    ├── documents/           # Validierung, Extraktion, OCR und IndexedDB-Ablage
     ├── supabase/            # Browser-, Server- und Route-Clients
     └── pdf-export.ts        # PDF-Generierung
 ```
@@ -74,4 +74,4 @@ Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur 
 
 PDF-, Text- und PPTX-Dateien sowie Bilder werden bereits lokal verarbeitet,
 inklusive OCR für Bilder und PDFs ohne Textlayer. Die KI-Generierung von
-Lerneinheiten, Quizfragen und Karteikarten ist noch nicht implementiert. Details und Speichergrenzen stehen in `docs/documents.md`.
+Lerneinheiten, Quizfragen und Karteikarten ist noch nicht implementiert. Details zur lokalen Dokumentenablage und zu den Exportgrenzen stehen in `docs/documents.md`.

@@ -37,6 +37,8 @@ interface AppStore extends AppState {
           extractedText: string;
           pageCount?: number;
           textTruncated?: boolean;
+          textStorage?: UploadedFile["textStorage"];
+          originalFileAvailable?: boolean;
         }
       | { status: "error"; errorMessage: string }
   ) => void;

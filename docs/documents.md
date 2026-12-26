@@ -26,16 +26,27 @@
 - Der Fallback wird nur bei `EmptyPdfTextError` ausgelöst; andere PDF-Fehler bleiben Fehler.
 - Bild- und PDF-OCR wurden mit lokal erzeugten Testdateien geprüft, einschließlich `HALLO BWL 2026` aus einem bildbasierten PDF.
 
-## Speichergrenze
+## Schritt 5d – dauerhafte lokale Dokumentenablage
 
-Der extrahierte Text wird derzeit zusammen mit dem übrigen Zustand im localStorage gespeichert. Pro Datei werden höchstens 100.000 Zeichen persistiert. Kürzungen sind im Datensatz mit `textTruncated: true` gekennzeichnet und in der Oberfläche sichtbar. Die Originaldatei wird nicht dauerhaft gespeichert.
+- Originaldatei und ungekürzter extrahierter Text werden in der IndexedDB-Datenbank `snacklearn-documents` im Object Store `documents` gespeichert. Das Speichern wird erst nach dem Transaktions-Commit als erfolgreich gemeldet.
+- Zustand/localStorage enthält nur noch die Dateimetadaten und eine Vorschau von höchstens 5.000 Zeichen. `textTruncated` kennzeichnet bei neuen Uploads diese gekürzte Vorschau, nicht einen Verlust im Dokumentenspeicher.
+- `textStorage` unterscheidet `indexeddb`, `memory` und `localStorage`; `originalFileAvailable` kennzeichnet verfügbare Originaldateien. Volltext und Original können aus der Dateiliste geladen werden, der Volltext zusätzlich als TXT exportiert werden.
+- Das Entfernen einer Datei löscht auch ihren Dokumentdatensatz. Wird eine Datei während der Verarbeitung entfernt, wird ein möglicherweise bereits gespeicherter Datensatz wieder gelöscht.
+- Wenn IndexedDB nicht verfügbar ist, dient ein Arbeitsspeicher nur als sitzungsbezogener Fallback. Die Oberfläche warnt sichtbar; dieser Fallback ist nicht dauerhaft. Andere Speicherfehler erzeugen einen Fehlerstatus statt eines vorgetäuschten Erfolgs.
+- Die bisherige Grenze von 100.000 Zeichen wurde aus der Verarbeitung entfernt. Ein Langtext-Test mit 135.999 Zeichen und ein IndexedDB-Test mit 190.000 Zeichen bestätigen die ungekürzte Ablage. Das Upload-Limit von 15 MB und das browserabhängige IndexedDB-Kontingent bleiben bestehen.
 
-Für große Dokumente und die spätere KI-Verarbeitung sind IndexedDB beziehungsweise ein serverseitiger Objekt-Speicher erforderlich. Dann kann der vollständige Text ohne localStorage-Limit verarbeitet und migriert werden. OCR-Ergebnisse sind wie bei jeder automatischen Texterkennung fehleranfällig und müssen vor der KI-Weiterverarbeitung qualitativ geprüft werden.
+## Export, Import und Cloud-Grenze
+
+Der versionierte JSON-Export und der Supabase-JSONB-Gesamtzustand enthalten **keine IndexedDB-Blobs und keine Volltexte**, sondern nur Metadaten und Textvorschauen. Das ist in den Einstellungen sichtbar ausgewiesen. Beim Import werden vorhandene Dokumentdatensätze über ihre IDs wieder verknüpft. Fehlen sie, wird die Datei als `localStorage`-Vorschau ohne verfügbares Original gekennzeichnet.
+
+Ältere localStorage-Einträge ohne `textStorage` bleiben als Bestanddaten lesbar, werden aber nicht automatisch als vollständiger IndexedDB-Volltext ausgegeben. Für Originaldatei und vollen Text müssen sie erneut hochgeladen werden. Die geräteübergreifende Migration in einen serverseitigen Objekt-Speicher ist weiter offen.
+
+OCR-Ergebnisse sind wie bei jeder automatischen Texterkennung fehleranfällig und müssen vor der KI-Weiterverarbeitung qualitativ geprüft werden.
 
 ## Noch nicht implementiert
 
 - Virenprüfung und serverseitige Upload-Validierung.
 - Automatische Generierung von Lerneinheiten, Quizfragen und Wiederholungskarten aus dem Text.
-- Dauerhafte Ablage der Originaldateien.
+- Serverseitiger Objekt-Speicher, Cloud-Synchronisation und ein Vollbackup einschließlich Binärdateien.
 
-Dateien, die noch nicht verarbeitbare Formate haben, erhalten einen sichtbaren Fehlerstatus statt eines vorgetäuschten Erfolgs.
+Dateien, die nicht verarbeitbare Formate haben, erhalten einen sichtbaren Fehlerstatus statt eines vorgetäuschten Erfolgs.

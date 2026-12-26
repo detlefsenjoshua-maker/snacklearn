@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { AlertCircle, CheckCircle2, Download, Upload } from "lucide-react";
-import { downloadAppState, readAppStateFile } from "@/lib/persistence";
+import { downloadAppState, restoreAppStateFile } from "@/lib/persistence";
 import { useAppStore } from "@/lib/store";
 
 export function DataTransfer() {
@@ -16,7 +16,7 @@ export function DataTransfer() {
     try {
       downloadAppState(useAppStore.getState());
       setError(null);
-      setMessage("Der Datenstand wurde als JSON-Datei exportiert.");
+      setMessage("Metadaten und Textvorschauen wurden exportiert. Originaldateien und Volltexte sind nicht enthalten.");
     } catch {
       setMessage(null);
       setError("Der Export konnte nicht erstellt werden.");
@@ -33,13 +33,17 @@ export function DataTransfer() {
     setError(null);
 
     try {
-      const importedState = await readAppStateFile(file);
+      const restored = await restoreAppStateFile(file);
       const confirmed = window.confirm(
-        "Dadurch wird der aktuelle lokale Datenstand durch die importierte Datei ersetzt. Fortfahren?"
+        "Dadurch wird der aktuelle lokale Datenstand durch die importierten Metadaten ersetzt. Originaldateien und Volltexte sind nicht im JSON enthalten; vorhandene IndexedDB-Einträge werden wieder verknüpft. Fortfahren?"
       );
       if (confirmed) {
-        replaceState(importedState);
-        setMessage("Der Datenstand wurde erfolgreich importiert.");
+        replaceState(restored.state);
+        setMessage(
+          restored.missingDocuments > 0
+            ? `Metadaten importiert. Bei ${restored.missingDocuments} Datei(en) fehlen Original und Volltext; nur die Vorschau ist verfügbar.`
+            : "Metadaten importiert und vorhandene Dokumentdaten wieder verknüpft."
+        );
       }
     } catch (reason) {
       setError(
@@ -57,9 +61,10 @@ export function DataTransfer() {
     <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <h2 className="text-lg font-semibold">Datensicherung und Migration</h2>
       <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-        Exportiere deinen aktuellen lokalen Stand, bevor wir die Daten auf ein
-        Benutzerkonto und eine produktive Datenbank umstellen. Der Import
-        prüft Version und Struktur der Datei, bevor etwas ersetzt wird.
+        Exportiere deine Metadaten und Textvorschauen, bevor wir die Daten auf
+        ein Benutzerkonto und eine produktive Datenbank umstellen. Originaldateien
+        und Volltexte aus IndexedDB sind nicht Bestandteil des JSON-Backups.
+        Der Import prüft die Datei und kennzeichnet fehlende Dokumentdaten.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-3">

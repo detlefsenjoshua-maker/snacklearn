@@ -157,6 +157,12 @@ function isUploadedFile(value: unknown): value is UploadedFile {
     (value.pageCount === undefined ||
       (isNumber(value.pageCount) && Number.isInteger(value.pageCount) && value.pageCount > 0)) &&
     (value.textTruncated === undefined || typeof value.textTruncated === "boolean") &&
+    (value.textStorage === undefined ||
+      value.textStorage === "indexeddb" ||
+      value.textStorage === "memory" ||
+      value.textStorage === "localStorage") &&
+    (value.originalFileAvailable === undefined ||
+      typeof value.originalFileAvailable === "boolean") &&
     isOptionalString(value.errorMessage)
   );
 }

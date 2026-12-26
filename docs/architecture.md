@@ -2,7 +2,7 @@
 
 ## Ausgangspunkt
 
-Die aktuelle Anwendung ist ein Next.js-Frontend mit Zustand. Der Zustand wird mit `zustand/persist` im localStorage des Browsers gespeichert. Das ist für die Bedienung und Demonstrationen geeignet, aber nicht für Benutzerkonten, geräteübergreifende Synchronisation oder vertrauliche Lernunterlagen.
+Die aktuelle Anwendung ist ein Next.js-Frontend mit Zustand. Metadaten und kurze Textvorschauen werden mit `zustand/persist` im localStorage des Browsers gespeichert. Originaldateien und vollständige extrahierte Texte liegen seit Schritt 5d in IndexedDB. Beide Speicher sind geräte- und browserlokalen; Benutzerkonten, geräteübergreifende Synchronisation, zentrale Backups und ein serverseitiger Schutz vertraulicher Lernunterlagen bleiben offen.
 
 ## Zielarchitektur
 
@@ -21,21 +21,21 @@ Der lokale JSON-Adapter ist ausdrücklich **kein Ersatz für die produktive Date
 
 ## Migrationsweg
 
-1. Bestehenden Zustand als versionierte JSON-Datei exportieren.
+1. Metadaten als versionierte JSON-Datei exportieren; IndexedDB-Blobs und Volltexte gesondert behandeln.
 2. Datenvertrag und Repository-Adapter testen.
-3. Produktivdatenbank und Authentifizierung einrichten.
-4. Export beim ersten Login validieren und dem Benutzerkonto zuordnen.
-5. Erst nach erfolgreicher Migration die lokale Persistenz ablösen.
+3. Produktivdatenbank, Objekt-Speicher und Authentifizierung einrichten.
+4. Export beim ersten Login validieren und dem Benutzerkonto zuordnen; Dokument-Blobs gesondert in den Objekt-Speicher migrieren.
+5. Erst nach erfolgreicher Migration der Metadaten und Dokumente die lokale Persistenz ablösen.
 
 ## Supabase-Entscheidung
 
 Für Schritt 4 wurde Supabase ausgewählt. Die vorbereitete Migration `supabase/migrations/001_app_states.sql` speichert zunächst einen versionierten JSONB-Gesamtzustand pro `auth.users`-ID. RLS-Policies beschränken jeden Zugriff auf `auth.uid() = user_id`; der Adapter verlangt zusätzlich eine gültige User-Session und darf nicht mit einem Service-Role-Client verwendet werden. Diese Übergangslösung macht das Schreiben atomar. Normalisierte Fach-Tabellen sind ein späterer Schritt.
 
-Ergänzend sind lokale Browser-/Server-Clients, Login/Logout, ein Session-Proxy und eine geschützte State-API vorbereitet. Ohne Supabase-Konfiguration bleibt die API mit `503` geschlossen; die bestehende Oberfläche arbeitet weiter lokal. Details und die noch offenen externen Freigaben stehen in `docs/supabase-setup.md`.
+Ergänzend sind lokale Browser-/Server-Clients, Login/Logout, ein Session-Proxy und eine geschützte State-API vorbereitet. Ohne Supabase-Konfiguration bleibt die API mit `503` geschlossen; die bestehende Oberfläche arbeitet weiter lokal. Der JSONB-Gesamtzustand enthält keine IndexedDB-Blobs oder Volltexte; diese benötigen den vorgesehenen Objekt-Speicher. Details und die noch offenen externen Freigaben stehen in `docs/supabase-setup.md`.
 
 ## Nicht Bestandteil dieses Blocks
 
-- Keine echten OCR- oder KI-Aufrufe.
-- Keine Benutzerkonten oder Cloud-Synchronisation.
+- Keine KI-Aufrufe zur Kurserstellung.
+- Keine produktiven Benutzerkonten oder Cloud-Synchronisation.
 - Kein Deployment und keine Veröffentlichung von Sandbox-Diensten.
 - Keine Enterprise-Infrastruktur.

@@ -9,22 +9,9 @@ export interface DocumentProcessOptions {
   ocr?: PdfOcrOptions;
 }
 
-export const MAX_STORED_TEXT_CHARACTERS = 100_000;
-
 export interface ProcessedDocument {
   extractedText: string;
   pageCount?: number;
-  textTruncated?: boolean;
-}
-
-function limitStoredText(text: string): Pick<ProcessedDocument, "extractedText" | "textTruncated"> {
-  if (text.length <= MAX_STORED_TEXT_CHARACTERS) {
-    return { extractedText: text };
-  }
-  return {
-    extractedText: text.slice(0, MAX_STORED_TEXT_CHARACTERS),
-    textTruncated: true,
-  };
 }
 
 export async function processDocumentFile(
@@ -34,19 +21,17 @@ export async function processDocumentFile(
 ): Promise<ProcessedDocument> {
   if (kind === "pdf") {
     try {
-      const result = await extractPdfText(
+      return await extractPdfText(
         file,
         options.pdfWorkerSrc,
         options.pdfStandardFontDataUrl
       );
-      return { ...result, ...limitStoredText(result.extractedText) };
     } catch (error) {
       if (!(error instanceof EmptyPdfTextError)) {
         throw error;
       }
       const { extractScannedPdfText } = await import("./pdf-ocr");
-      const result = await extractScannedPdfText(file, options.ocr);
-      return { ...result, ...limitStoredText(result.extractedText) };
+      return await extractScannedPdfText(file, options.ocr);
     }
   }
 
@@ -55,19 +40,18 @@ export async function processDocumentFile(
     if (!extractedText) {
       throw new Error("Die Textdatei enthält keinen Text.");
     }
-    return limitStoredText(extractedText);
+    return { extractedText };
   }
 
   if (kind === "image") {
     const { extractImageText } = await import("./ocr");
     const extractedText = await extractImageText(file, options.ocr);
-    return limitStoredText(extractedText);
+    return { extractedText };
   }
 
   if (file.name.toLowerCase().endsWith(".ppt")) {
     throw new Error("Das alte PPT-Format wird nicht unterstützt. Bitte lade die Datei als PPTX hoch.");
   }
 
-  const result = await extractPptxText(file);
-  return { ...result, ...limitStoredText(result.extractedText) };
+  return await extractPptxText(file);
 }
