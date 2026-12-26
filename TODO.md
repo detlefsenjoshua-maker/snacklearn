@@ -22,9 +22,9 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 - [x] **Schritt 7: Lernmedien und Quizqualität** – beschriftete Bilder, Vorlesestimme, Denkfehler-Quizze und Snack Hop.
   - [x] **Schritt 7a: Lokale Lernmedien** – barrierearme beschriftete SVG-Lernschemata und opt-in Browser-Vorlesestimme ohne KI- oder Media-API implementiert und mit 25 Tests, Render-Check und Build geprüft; hörbarer Browser-E2E-Test bleibt für die Beta offen.
   - [x] **Schritt 7b: Quizqualität und Snack Hop** – Fachfilter, deterministisches Mischen, Fehlerauswertung, Denkfehler-Hinweise sowie Snack Hop mit echtem Countdown, SM-2-Bewertung und Sitzungs-XP implementiert und mit 31 Tests geprüft; persistentes Lerntracking folgt in Schritt 8.
-- [ ] **Schritt 8: Lernsteuerung automatisieren** – niveauabhängiger Fortschritt, echte Lernzeit, adaptive Wiederholungen und klausurbezogener Lernplan.
+- [x] **Schritt 8: Lernsteuerung automatisieren** – niveauabhängiger Fortschritt, echte Lernzeit, adaptive Wiederholungen und klausurbezogener Lernplan.
   - [x] **Schritt 8a: Lerntracking und adaptive Steuerung** – aktive Sekundenerfassung für Einheiten, Quiz und Snack Hop, Quizversuche, SM-2-Updates und automatischer Fachfortschritt mit manueller Übersteuerung implementiert und mit 37 Tests sowie Store-Integration geprüft.
-  - [ ] **Schritt 8b: Klausurbezogener Lernplan** – aus Klausurtermin, offenen Einheiten, Wiederholungen und Tagesziel einen überprüfbaren Termineplan erzeugen.
+  - [x] **Schritt 8b: Klausurbezogener Lernplan** – UTC-/werktagsbasierte Planung mit Tageskapazität, Restwarnungen, Vorschau und atomarer Planersetzung implementiert und mit 43 Tests sowie Store-Integration geprüft.
 - [ ] **Schritt 9: UI/UX und Android** – Original-Abläufe, barrierearme Zustände, Offline-Nutzung und App-Veröffentlichung.
 - [ ] **Schritt 10: Tarife und Familie** – Personalisierung, Kinderprofile, Pro-Abo und gegebenenfalls Enterprise.
 - [ ] **Schritt 11: Qualität und Launch** – Tests, BWL-Fachevaluierung, Sicherheit, Datenschutz, Beta und Dokumentation.
