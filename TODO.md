@@ -11,11 +11,11 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
   - [x] **Schritt 4a: Supabase-Grundlagen** – RLS-Migration und benutzerbezogener Repository-Adapter implementiert und mit Mocks geprüft.
   - [x] **Schritt 4b: Lokale Auth-Grundlagen** – Browser-/Server-Clients, Login/Logout, Session-Proxy und geschützte State-API ohne Remote-Zugriff implementiert.
   - [ ] **Schritt 4c: Supabase-Projekt und produktive Auth** – EU-Projekt, entfernte Migration, Umgebungsvariablen, Integrationstests und produktive Seitenfreigabe.
-- [ ] **Schritt 5: Echte Dokumentenpipeline** – PDF-/Bild-/Folien-Upload, OCR, Textextraktion, Validierung und Verarbeitungsstatus.
+- [x] **Schritt 5: Echte Dokumentenpipeline** – PDF-/Bild-/Folien-Upload, OCR, Textextraktion, Validierung und Verarbeitungsstatus.
   - [x] **Schritt 5a: Upload-Validierung und PDF-/Textextraktion** – echte lokale Verarbeitung, Fehlerstatus, Textvorschau und Speicherlimit implementiert und getestet.
   - [x] **Schritt 5b: PPTX-Textextraktion** – Folien in numerischer Reihenfolge, sichere XML-Entity-Dekodierung und Tests mit echten PPTX-Dateien.
   - [x] **Schritt 5c: Bild-OCR und Scan-Fallback** – lokale deutsche OCR, Canvas-Rendering und automatischer Fallback für PDFs ohne Textlayer mit echten Testdateien.
-  - [ ] **Schritt 5d: Dauerhafte Dokumentenablage** – IndexedDB/Objekt-Speicher für große Texte und Originaldateien.
+  - [x] **Schritt 5d: Dauerhafte Dokumentenablage** – IndexedDB für große Texte und Originaldateien, kurze localStorage-Vorschau, Import-Abgleich und sichtbarer Sitzungs-Fallback implementiert und getestet; serverseitiger Objekt-Speicher bleibt Teil von Schritt 4c.
 - [ ] **Schritt 6: KI-Kurserstellung** – Themen und Unterlagen in variable viele Lektionen umwandeln; 5-/10-Minuten-Auswahl vor der finalen Generierung.
 - [ ] **Schritt 7: Lernmedien und Quizqualität** – beschriftete Bilder, Vorlesestimme, Denkfehler-Quizze und Snack Hop.
 - [ ] **Schritt 8: Lernsteuerung automatisieren** – niveauabhängiger Fortschritt, echte Lernzeit, adaptive Wiederholungen und klausurbezogener Lernplan.
