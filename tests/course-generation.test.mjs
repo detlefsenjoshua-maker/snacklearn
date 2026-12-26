@@ -89,6 +89,10 @@ test("weist ungültige Provider-Ergebnisse und Querverweise zurück", async () =
   invalidDiagram.units[0].diagram = "unbekannt";
   assert.throws(() => parseGeneratedCourseDraft(invalidDiagram), /Lernschema/);
 
+  const invalidMisconception = structuredClone(valid);
+  invalidMisconception.questions[0].misconception = 42;
+  assert.throws(() => parseGeneratedCourseDraft(invalidMisconception), /Denkfehler/);
+
   await assert.rejects(
     generateValidatedCourse(
       { id: "broken", isLive: true, generateCourse: async () => ({ ...valid, units: [] }) },
@@ -150,7 +154,8 @@ test("materialisiert Einheiten, Quizze und Karten mit konsistenten IDs", async (
     unit.completed === false
   ));
   assert.ok(generated.questions.every((question) =>
-    generated.units.some((unit) => unit.id === question.unitId)
+    generated.units.some((unit) => unit.id === question.unitId) &&
+    question.misconception.startsWith("Demo-Denkfehler")
   ));
   assert.ok(generated.reviewCards.every((card) =>
     generated.units.some((unit) => unit.id === card.unitId) &&

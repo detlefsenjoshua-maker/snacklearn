@@ -36,6 +36,7 @@ export interface GeneratedQuestionDraft {
   correctAnswer: string;
   wrongAnswers: string[];
   explanation: string;
+  misconception?: string;
 }
 
 export interface GeneratedReviewCardDraft {
@@ -206,6 +207,9 @@ export function parseGeneratedCourseDraft(input: unknown): GeneratedCourseDraft 
     if (!isText(entry.explanation, 5000)) {
       invalid(`Quizfrage ${index + 1} hat keine gültige Erklärung.`);
     }
+    if (entry.misconception !== undefined && !isText(entry.misconception, 1000)) {
+      invalid(`Quizfrage ${index + 1} hat einen ungültigen Denkfehler-Hinweis.`);
+    }
     if (
       !Array.isArray(entry.wrongAnswers) ||
       entry.wrongAnswers.length !== 3 ||
@@ -226,6 +230,7 @@ export function parseGeneratedCourseDraft(input: unknown): GeneratedCourseDraft 
       correctAnswer,
       wrongAnswers,
       explanation: entry.explanation.trim(),
+      misconception: typeof entry.misconception === "string" ? entry.misconception.trim() : undefined,
     };
   });
 
@@ -308,6 +313,7 @@ export function materializeCourse(options: MaterializeCourseOptions): Materializ
     correctAnswer: question.correctAnswer,
     wrongAnswers: [...question.wrongAnswers],
     explanation: question.explanation,
+    misconception: question.misconception,
   }));
 
   const reviewCards = draft.reviewCards.map((card) => ({

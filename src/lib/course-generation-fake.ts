@@ -64,6 +64,7 @@ export const deterministicFakeProvider: CourseGenerationProvider = {
           "Dieser Teil gehört nachweislich zu einem anderen Fach.",
         ],
         explanation: "Deterministische Demo-Auswertung ohne fachliche KI-Prüfung.",
+        misconception: "Demo-Denkfehler: Eine Antwort ohne erkennbaren Bezug zum Quelltext auswählen.",
       })),
       reviewCards: parts.map((content, index) => ({
         unitKey: `fake-unit-${index + 1}`,

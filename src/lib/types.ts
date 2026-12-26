@@ -42,6 +42,7 @@ export interface QuizQuestion {
   correctAnswer: string;
   wrongAnswers: string[];
   explanation: string;
+  misconception?: string;
 }
 
 export interface ReviewCard {

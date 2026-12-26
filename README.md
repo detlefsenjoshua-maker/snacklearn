@@ -7,7 +7,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **Dashboard** – Tagesziel (standardmäßig 50 Min) mit grafischer Wochenübersicht, Fortschritt pro Fach, fällige Wiederholungen und anstehende Termine
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
 - **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen in IndexedDB
-- **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit typischen Denkfehlern (**Active Recall**) und Karteikarten nach dem **SM-2-Algorithmus** (**Spaced Repetition**)
+- **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit Denkfehler-Feedback und Fehlerauswertung (**Active Recall**), Karteikarten nach **SM-2** sowie **Snack Hop** mit Countdown und XP
 - **Kurs-Provider-Vertrag** – validierte Kursdaten, 5-/10-Minuten-Vorgabe und deterministischer Fake-Provider für Tests; echte KI-Anbindung weiterhin offen
 - **Lernmedien** – beschriftete lokale SVG-Lernschemata und opt-in Browser-Vorlesestimme mit Pause, Stopp und Temposteuerung
 - **Kalender** – Lernplan mit **Klausurerterminen und Abgaben**, pro Fach filterbar
@@ -70,7 +70,7 @@ src/
 
 ## Roadmap und Backend
 
-Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md). Lokale Lernmedien sind in [`docs/learning-media.md`](docs/learning-media.md) beschrieben.
+Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md). Lokale Lernmedien sind in [`docs/learning-media.md`](docs/learning-media.md), Quiz und Snack Hop in [`docs/learning-sessions.md`](docs/learning-sessions.md) beschrieben.
 
 ## Hinweis
 

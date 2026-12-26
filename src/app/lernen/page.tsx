@@ -7,9 +7,10 @@ import { UnitCard } from "@/components/lernen/UnitCard";
 import { AddUnitForm } from "@/components/lernen/AddUnitForm";
 import { Quiz } from "@/components/lernen/Quiz";
 import { FlashCards } from "@/components/lernen/FlashCards";
-import { BookOpen, Brain, Layers } from "lucide-react";
+import { SnackHop } from "@/components/lernen/SnackHop";
+import { BookOpen, Brain, Flame, Layers } from "lucide-react";
 
-type Tab = "einheiten" | "quiz" | "wiederholung";
+type Tab = "einheiten" | "quiz" | "wiederholung" | "snack-hop";
 
 function LernenContent() {
   const searchParams = useSearchParams();
@@ -28,6 +29,7 @@ function LernenContent() {
     { id: "einheiten" as Tab, label: "Lerneinheiten", icon: BookOpen },
     { id: "quiz" as Tab, label: "Quiz", icon: Brain },
     { id: "wiederholung" as Tab, label: "Wiederholung", icon: Layers },
+    { id: "snack-hop" as Tab, label: "Snack Hop", icon: Flame },
   ];
 
   return (
@@ -67,7 +69,7 @@ function LernenContent() {
         </div>
       </div>
 
-      <div className="flex gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800 sm:flex">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -123,6 +125,7 @@ function LernenContent() {
 
       {tab === "quiz" && <Quiz />}
       {tab === "wiederholung" && <FlashCards />}
+      {tab === "snack-hop" && <SnackHop />}
     </div>
   );
 }

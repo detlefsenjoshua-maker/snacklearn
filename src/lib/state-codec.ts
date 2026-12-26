@@ -94,7 +94,8 @@ function isQuizQuestion(value: unknown): value is QuizQuestion {
     isString(value.correctAnswer) &&
     Array.isArray(value.wrongAnswers) &&
     value.wrongAnswers.every(isString) &&
-    isString(value.explanation)
+    isString(value.explanation) &&
+    (value.misconception === undefined || isString(value.misconception))
   );
 }
 

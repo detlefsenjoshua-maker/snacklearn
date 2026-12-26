@@ -89,3 +89,25 @@ test("validiert optionale Lernschemata in Lerneinheiten", () => {
   };
   assert.throws(() => parseAppState(JSON.stringify(invalidState)), /gültigen Snacklearn-Datenstand/);
 });
+
+test("validiert optionale Denkfehler-Hinweise in Quizfragen", () => {
+  const state = {
+    ...emptyState,
+    questions: [{
+      id: "question-1",
+      unitId: "unit-1",
+      question: "Was ist der Deckungsbeitrag?",
+      correctAnswer: "Preis minus variable Stückkosten",
+      wrongAnswers: ["Fixkosten", "Umsatz", "Liquidität"],
+      explanation: "Der Deckungsbeitrag deckt zunächst die Fixkosten.",
+      misconception: "Fixkosten mit variablen Stückkosten verwechseln.",
+    }],
+  };
+  assert.deepEqual(parseAppState(serializeAppState(state)), state);
+
+  const invalidState = {
+    ...state,
+    questions: [{ ...state.questions[0], misconception: 42 }],
+  };
+  assert.throws(() => parseAppState(JSON.stringify(invalidState)), /gültigen Snacklearn-Datenstand/);
+});
