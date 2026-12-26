@@ -159,7 +159,7 @@ export function DropZone() {
               oder klicken zum Auswählen – PDF, TXT, MD, PPT, PPTX, PNG, JPG; maximal 15 MB
             </p>
             <p className="mt-2 text-xs text-zinc-400">
-              PDF, Text und PPTX werden lokal ausgelesen. OCR und KI-Generierung folgen später.
+              PDF, Text, PPTX und Bilder werden lokal verarbeitet. Die KI-Generierung folgt später.
             </p>
           </>
         )}

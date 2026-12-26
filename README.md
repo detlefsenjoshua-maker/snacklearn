@@ -6,7 +6,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 
 - **Dashboard** – Tagesziel (standardmäßig 50 Min) mit grafischer Wochenübersicht, Fortschritt pro Fach, fällige Wiederholungen und anstehende Termine
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
-- **Upload** – Drag & Drop mit Validierung; PDF, Text und PPTX werden lokal ausgelesen, OCR folgt noch
+- **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit typischen Denkfehlern (**Active Recall**) und Karteikarten nach dem **SM-2-Algorithmus** (**Spaced Repetition**)
 - **Kalender** – Lernplan mit **Klausurerterminen und Abgaben**, pro Fach filterbar
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
@@ -34,7 +34,7 @@ npm run lint     # ESLint
 | State      | Zustand (mit localStorage-Persistenz)|
 | Backend    | Supabase-Adapter und lokale Auth-Grundlagen; noch nicht verbunden |
 | Diagramme  | Recharts                             |
-| Upload     | react-dropzone, pdfjs-dist, JSZip, fast-xml-parser |
+| Upload     | react-dropzone, pdfjs-dist, JSZip, fast-xml-parser, tesseract.js |
 | PDF        | jsPDF                                |
 | Kalender   | date-fns                             |
 | Icons      | lucide-react                         |
@@ -61,7 +61,7 @@ src/
     ├── state-codec.ts       # Validierung und Versionierung des Datenstands
     ├── persistence.ts       # Browser-Export und -Import
     ├── server/              # Repository-Verträge, JSON- und Supabase-Adapter
-    ├── documents/           # Validierung sowie PDF-, Text- und PPTX-Extraktion
+    ├── documents/           # Validierung, PDF-/PPTX-Extraktion und lokale OCR
     ├── supabase/            # Browser-, Server- und Route-Clients
     └── pdf-export.ts        # PDF-Generierung
 ```
@@ -72,6 +72,6 @@ Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur 
 
 ## Hinweis
 
-PDF-, Text- und PPTX-Dateien werden bereits lokal ausgelesen. OCR und die
-KI-Generierung von Lerneinheiten, Quizfragen und Karteikarten sind noch nicht
-implementiert. Details und Speichergrenzen stehen in `docs/documents.md`.
+PDF-, Text- und PPTX-Dateien sowie Bilder werden bereits lokal verarbeitet,
+inklusive OCR für Bilder und PDFs ohne Textlayer. Die KI-Generierung von
+Lerneinheiten, Quizfragen und Karteikarten ist noch nicht implementiert. Details und Speichergrenzen stehen in `docs/documents.md`.

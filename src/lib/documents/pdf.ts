@@ -3,6 +3,13 @@ export interface ExtractedPdf {
   pageCount: number;
 }
 
+export class EmptyPdfTextError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EmptyPdfTextError";
+  }
+}
+
 export function textContentToPageText(content: { items: unknown[] }): string {
   return content.items
     .map((item) => {
@@ -22,11 +29,11 @@ export function textContentToPageText(content: { items: unknown[] }): string {
     .trim();
 }
 
-export async function extractPdfText(
+export async function openPdfDocument(
   file: File,
   workerSrc?: string,
   standardFontDataUrl = "/standard_fonts/"
-): Promise<ExtractedPdf> {
+) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc =
     workerSrc ??
@@ -41,7 +48,26 @@ export async function extractPdfText(
     standardFontDataUrl,
     disableFontFace: true,
   });
-  const document = await loadingTask.promise;
+
+  try {
+    const document = await loadingTask.promise;
+    return { document, loadingTask };
+  } catch (error) {
+    await loadingTask.destroy();
+    throw error;
+  }
+}
+
+export async function extractPdfText(
+  file: File,
+  workerSrc?: string,
+  standardFontDataUrl = "/standard_fonts/"
+): Promise<ExtractedPdf> {
+  const { document, loadingTask } = await openPdfDocument(
+    file,
+    workerSrc,
+    standardFontDataUrl
+  );
 
   try {
     const pages: string[] = [];
@@ -53,7 +79,7 @@ export async function extractPdfText(
 
     const extractedText = pages.join("\n\n").trim();
     if (!extractedText) {
-      throw new Error(
+      throw new EmptyPdfTextError(
         "Das PDF enthält keinen extrahierbaren Text. Bei Scans ist OCR erforderlich."
       );
     }

@@ -18,15 +18,22 @@
 - Das alte binäre PPT-Format wird mit einem klaren Hinweis auf das PPTX-Format abgelehnt.
 - Leere Präsentationen und Präsentationen ohne extrahierbaren Text erzeugen einen Fehlerstatus.
 
+## Schritt 5c – implementiert
+
+- Bilder werden mit Tesseract.js und deutschen `best_int`-Sprachdaten lokal per OCR verarbeitet.
+- Worker, LSTM-Core-Varianten und Sprachdaten liegen einschließlich Lizenzen unter `public/tesseract/`; zur Laufzeit ist kein OCR-CDN erforderlich.
+- PDFs ohne Textlayer werden seitenweise auf eine Canvas gerendert und durch dieselbe OCR-Pipeline verarbeitet. Die Ausgabe enthält `Seite N`-Markierungen.
+- Der Fallback wird nur bei `EmptyPdfTextError` ausgelöst; andere PDF-Fehler bleiben Fehler.
+- Bild- und PDF-OCR wurden mit lokal erzeugten Testdateien geprüft, einschließlich `HALLO BWL 2026` aus einem bildbasierten PDF.
+
 ## Speichergrenze
 
 Der extrahierte Text wird derzeit zusammen mit dem übrigen Zustand im localStorage gespeichert. Pro Datei werden höchstens 100.000 Zeichen persistiert. Kürzungen sind im Datensatz mit `textTruncated: true` gekennzeichnet und in der Oberfläche sichtbar. Die Originaldatei wird nicht dauerhaft gespeichert.
 
-Für große Dokumente und die spätere KI-Verarbeitung sind IndexedDB beziehungsweise ein serverseitiger Objekt-Speicher erforderlich. Dann kann der vollständige Text ohne localStorage-Limit verarbeitet und migriert werden.
+Für große Dokumente und die spätere KI-Verarbeitung sind IndexedDB beziehungsweise ein serverseitiger Objekt-Speicher erforderlich. Dann kann der vollständige Text ohne localStorage-Limit verarbeitet und migriert werden. OCR-Ergebnisse sind wie bei jeder automatischen Texterkennung fehleranfällig und müssen vor der KI-Weiterverarbeitung qualitativ geprüft werden.
 
 ## Noch nicht implementiert
 
-- OCR für Fotos und eingescannte PDFs.
 - Virenprüfung und serverseitige Upload-Validierung.
 - Automatische Generierung von Lerneinheiten, Quizfragen und Wiederholungskarten aus dem Text.
 - Dauerhafte Ablage der Originaldateien.

@@ -1,6 +1,13 @@
 import type { DocumentKind } from "../types";
-import { extractPdfText } from "./pdf";
+import { EmptyPdfTextError, extractPdfText } from "./pdf";
 import { extractPptxText } from "./pptx";
+import type { PdfOcrOptions } from "./pdf-ocr";
+
+export interface DocumentProcessOptions {
+  pdfWorkerSrc?: string;
+  pdfStandardFontDataUrl?: string;
+  ocr?: PdfOcrOptions;
+}
 
 export const MAX_STORED_TEXT_CHARACTERS = 100_000;
 
@@ -22,11 +29,25 @@ function limitStoredText(text: string): Pick<ProcessedDocument, "extractedText" 
 
 export async function processDocumentFile(
   file: File,
-  kind: DocumentKind
+  kind: DocumentKind,
+  options: DocumentProcessOptions = {}
 ): Promise<ProcessedDocument> {
   if (kind === "pdf") {
-    const result = await extractPdfText(file);
-    return { ...result, ...limitStoredText(result.extractedText) };
+    try {
+      const result = await extractPdfText(
+        file,
+        options.pdfWorkerSrc,
+        options.pdfStandardFontDataUrl
+      );
+      return { ...result, ...limitStoredText(result.extractedText) };
+    } catch (error) {
+      if (!(error instanceof EmptyPdfTextError)) {
+        throw error;
+      }
+      const { extractScannedPdfText } = await import("./pdf-ocr");
+      const result = await extractScannedPdfText(file, options.ocr);
+      return { ...result, ...limitStoredText(result.extractedText) };
+    }
   }
 
   if (kind === "text") {
@@ -38,7 +59,9 @@ export async function processDocumentFile(
   }
 
   if (kind === "image") {
-    throw new Error("Die OCR-Verarbeitung für Bilder ist noch nicht implementiert.");
+    const { extractImageText } = await import("./ocr");
+    const extractedText = await extractImageText(file, options.ocr);
+    return limitStoredText(extractedText);
   }
 
   if (file.name.toLowerCase().endsWith(".ppt")) {

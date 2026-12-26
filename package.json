@@ -12,6 +12,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
+    "@tesseract.js-data/deu": "^1.0.0",
     "date-fns": "^4.4.0",
     "fast-xml-parser": "^5.12.2",
     "jspdf": "^4.2.1",
@@ -23,6 +24,7 @@
     "react-dom": "19.3.1",
     "react-dropzone": "^20.2.3",
     "recharts": "^3.11.3",
+    "tesseract.js": "^7.0.0",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

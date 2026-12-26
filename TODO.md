@@ -14,7 +14,7 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 - [ ] **Schritt 5: Echte Dokumentenpipeline** – PDF-/Bild-/Folien-Upload, OCR, Textextraktion, Validierung und Verarbeitungsstatus.
   - [x] **Schritt 5a: Upload-Validierung und PDF-/Textextraktion** – echte lokale Verarbeitung, Fehlerstatus, Textvorschau und Speicherlimit implementiert und getestet.
   - [x] **Schritt 5b: PPTX-Textextraktion** – Folien in numerischer Reihenfolge, sichere XML-Entity-Dekodierung und Tests mit echten PPTX-Dateien.
-  - [ ] **Schritt 5c: Bild-OCR und Scan-Fallback** – OCR für Bilder und eingescannte PDFs.
+  - [x] **Schritt 5c: Bild-OCR und Scan-Fallback** – lokale deutsche OCR, Canvas-Rendering und automatischer Fallback für PDFs ohne Textlayer mit echten Testdateien.
   - [ ] **Schritt 5d: Dauerhafte Dokumentenablage** – IndexedDB/Objekt-Speicher für große Texte und Originaldateien.
 - [ ] **Schritt 6: KI-Kurserstellung** – Themen und Unterlagen in variable viele Lektionen umwandeln; 5-/10-Minuten-Auswahl vor der finalen Generierung.
 - [ ] **Schritt 7: Lernmedien und Quizqualität** – beschriftete Bilder, Vorlesestimme, Denkfehler-Quizze und Snack Hop.
