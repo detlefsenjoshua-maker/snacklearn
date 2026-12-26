@@ -4,7 +4,7 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 
 ## Aktuelle Roadmap: persönlicher Einzelplatz und optionale Freundesrunde
 
-- [ ] **1. Persönliche Oberfläche entrümpeln** – Tarif-/Pro-/Enterprise-Anzeige ausblenden und den manuellen Workflow ohne irreführende KI-Versprechen darstellen.
+- [x] **1. Persönliche Oberfläche entrümpeln** – Tarifanzeige ausgeblendet und Upload-/Lerntexte auf manuellen Workflow ohne KI umgestellt; 63 Tests, Typecheck, Lint, Build und Loopback-/Chunk-Smoke erfolgreich.
 - [ ] **2. Kernworkflow mit eigenen Unterlagen prüfen** – Upload, Lernen, Quiz, Wiederholung, Snack Hop, Kalender und PDF-Export im echten Browser testen und Fehler beheben.
 - [ ] **3. Vollständige Sicherung und Wiederherstellung** – Originaldokumente und Volltexte zusätzlich zu Metadaten und Vorschauen sichern und wiederherstellen.
 - [ ] **4. Datenverlustrisiken beheben** – mehrere Tabs, Import, Profillöschung und Offline-Nutzung prüfen.
