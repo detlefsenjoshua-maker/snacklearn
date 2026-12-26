@@ -148,7 +148,7 @@ function normalizeState(
   const profileData = { ...state.profileData };
   delete profileData[activeProfileId];
   for (const profile of profiles) {
-    if (profile.id !== activeProfileId && !profileData[profile.id]) {
+    if (profile.id !== activeProfileId && !Object.hasOwn(profileData, profile.id)) {
       profileData[profile.id] = emptyProfileData(profile.kind);
     }
   }
@@ -212,7 +212,7 @@ export const useAppStore = create<AppStore>()(
       switchProfile: (id) => {
         const state = get();
         if (id === state.activeProfileId) return true;
-        const target = state.profileData[id];
+        const target = Object.hasOwn(state.profileData, id) ? state.profileData[id] : undefined;
         if (!target || !state.profiles.some((profile) => profile.id === id) || isProcessing(state)) {
           return false;
         }
@@ -233,7 +233,7 @@ export const useAppStore = create<AppStore>()(
 
       removeProfile: async (id) => {
         const state = get();
-        const target = state.profileData[id];
+        const target = Object.hasOwn(state.profileData, id) ? state.profileData[id] : undefined;
         if (
           id === state.activeProfileId ||
           state.profiles.length <= 1 ||
@@ -245,7 +245,7 @@ export const useAppStore = create<AppStore>()(
         }
         await Promise.all(target.files.map((file) => deleteDocument(file.id, id)));
         const current = get();
-        if (id === current.activeProfileId || !current.profileData[id]) return false;
+        if (id === current.activeProfileId || !Object.hasOwn(current.profileData, id)) return false;
         const profileData = { ...current.profileData };
         delete profileData[id];
         set({

@@ -13,7 +13,7 @@ Das bisherige Profil hat die feste ID `local`. Fehlende Profilfelder aus ältere
 Originaldateien und Volltexte verwenden profilbezogene IndexedDB-Schlüssel. Für `local` bleibt der bisherige rohe Datei-Schlüssel erhalten; andere Profile verwenden `<profil-id>:<datei-id>`.
 
 - Upload, Volltextanzeige, Original-Download und Löschen verwenden die Profil-ID des aktiven Profils.
-- Der JSON-Import prüft Dokumente für das aktive Profil und jeden inaktiven Profilstand mit dem jeweiligen Namespace.
+- Der JSON-Import prüft Dokumente für das aktive Profil und jeden inaktiven Profilstand mit dem jeweiligen Namespace. Neue Profilstände müssen außerdem eindeutige Profil-IDs, ein vorhandenes aktives Profil und genau die zugehörigen inaktiven Snapshots enthalten; inkonsistente Beziehungen werden abgelehnt.
 - Das Löschen eines inaktiven Profils löscht auch dessen gespeicherte Originaldateien und Volltexte.
 - JSON-Exporte enthalten weiterhin keine Originaldateien oder vollständigen IndexedDB-Volltexte, sondern Metadaten und höchstens die gespeicherte Textvorschau.
 
@@ -27,7 +27,7 @@ Echte Zahlungen, Abos und Enterprise-Verträge sind nicht Bestandteil dieses Sch
 
 ## Verification
 
-- `npm run test`: 51 Tests, einschließlich Profil-Codec und Dokumenten-Namespaces.
+- `npm run test` bei Abschluss von Schritt 10a: 51 Tests, einschließlich Profil-Codec und Dokumenten-Namespaces. Der aktuelle Gesamtstand ist in `docs/quality-assurance.md` dokumentiert.
 - `npx tsc --noEmit`, `npm run lint` und `npm run build`: erfolgreich.
 - Temporärer `tsx`-Integrationstest am echten Store: Legacy-Standardprofil, getrennte Sitzungen/Dateien/Ziele, Persistenz, Upload-Sperre, Schutz des aktiven Profils und Dokumentlöschung erfolgreich.
 - Temporärer `tsx`-Importtest: aktive und inaktive Dokument-Namespaces werden getrennt wieder verknüpft; ein fehlendes Kinddokument verändert nicht das lokale Dokument.

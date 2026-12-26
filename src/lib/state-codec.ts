@@ -208,8 +208,10 @@ function isLearnerProfile(value: unknown): value is LearnerProfile {
     isRecord(value) &&
     isString(value.id) &&
     value.id.length > 0 &&
+    value.id.length <= 200 &&
     isString(value.name) &&
     value.name.trim().length > 0 &&
+    value.name.length <= 80 &&
     (value.kind === "adult" || value.kind === "child") &&
     isString(value.color) &&
     subjectColors.includes(value.color as SubjectColor) &&
@@ -243,14 +245,36 @@ export function isProfileData(value: unknown): value is ProfileData {
 }
 
 export function isAppState(value: unknown): value is AppState {
+  if (!isRecord(value) || !isProfileData(value)) return false;
+  const hasProfileFields =
+    value.profiles !== undefined ||
+    value.activeProfileId !== undefined ||
+    value.profileData !== undefined;
+  if (!hasProfileFields) return true;
+  if (
+    !Array.isArray(value.profiles) ||
+    value.profiles.length === 0 ||
+    !value.profiles.every(isLearnerProfile) ||
+    !isString(value.activeProfileId) ||
+    !isRecord(value.profileData) ||
+    !Object.values(value.profileData).every(isProfileData)
+  ) {
+    return false;
+  }
+
+  const profileData = value.profileData;
+  const profileIds = value.profiles.map((profile) => profile.id);
+  if (
+    new Set(profileIds).size !== profileIds.length ||
+    !profileIds.includes(value.activeProfileId)
+  ) {
+    return false;
+  }
+  const snapshotIds = Object.keys(profileData);
+  const expectedSnapshotIds = profileIds.filter((id) => id !== value.activeProfileId);
   return (
-    isRecord(value) &&
-    isProfileData(value) &&
-    (value.profiles === undefined ||
-      (Array.isArray(value.profiles) && value.profiles.every(isLearnerProfile))) &&
-    isOptionalString(value.activeProfileId) &&
-    (value.profileData === undefined ||
-      (isRecord(value.profileData) && Object.values(value.profileData).every(isProfileData)))
+    snapshotIds.length === expectedSnapshotIds.length &&
+    expectedSnapshotIds.every((id) => Object.hasOwn(profileData, id))
   );
 }
 

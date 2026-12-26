@@ -193,13 +193,22 @@ test("validiert Dauer und Plan-ID von Kalendereinträgen", () => {
 test("validiert Profile und getrennte inaktive Profilstände", () => {
   const state = {
     ...emptyState,
-    profiles: [{
-      id: "local",
-      name: "Mein Lernprofil",
-      kind: "adult",
-      color: "amber",
-      createdAt: "2026-01-01T00:00:00.000Z",
-    }],
+    profiles: [
+      {
+        id: "local",
+        name: "Mein Lernprofil",
+        kind: "adult",
+        color: "amber",
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        id: "kind",
+        name: "Kind",
+        kind: "child",
+        color: "blue",
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ],
     activeProfileId: "local",
     profileData: {
       kind: {
@@ -213,10 +222,39 @@ test("validiert Profile und getrennte inaktive Profilstände", () => {
 
   assert.throws(() => parseAppState(JSON.stringify({
     ...state,
-    profiles: [{ ...state.profiles[0], kind: "unbekannt" }],
+    profiles: [{ ...state.profiles[0], kind: "unbekannt" }, state.profiles[1]],
   })), /gültigen Snacklearn-Datenstand/);
   assert.throws(() => parseAppState(JSON.stringify({
     ...state,
     profileData: { kind: { ...emptyState, dailyGoalMinutes: 0 } },
   })), /gültigen Snacklearn-Datenstand/);
+});
+
+test("weist inkonsistente Profilbeziehungen statt stiller Normalisierung zurück", () => {
+  const profile = {
+    id: "local",
+    name: "Lokal",
+    kind: "adult",
+    color: "amber",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+  const child = { ...profile, id: "kind", name: "Kind", kind: "child" };
+  const valid = {
+    ...emptyState,
+    profiles: [profile, child],
+    activeProfileId: "local",
+    profileData: { kind: emptyState },
+  };
+  const invalidStates = [
+    { ...valid, profiles: [profile, { ...child, id: "local" }] },
+    { ...valid, activeProfileId: "fehlt" },
+    { ...valid, profileData: {} },
+    { ...valid, profiles: [profile] },
+    { ...valid, profiles: undefined },
+    { ...valid, profiles: [profile, { ...child, name: "x".repeat(81) }] },
+  ];
+  for (const state of invalidStates) {
+    assert.throws(() => parseAppState(JSON.stringify(state)), /gültigen Snacklearn-Datenstand/);
+  }
+  assert.deepEqual(parseAppState(JSON.stringify(emptyState)), emptyState);
 });

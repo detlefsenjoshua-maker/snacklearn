@@ -35,7 +35,7 @@ Vor einer produktiven Freischaltung sind unter anderem erforderlich:
 
 ## Verification
 
-- `npm run test`: 56 Tests, davon fünf für Tarifkatalog, Features, Verfügbarkeit, Limits und ungültige Eingaben.
+- `npm run test` bei Abschluss von Schritt 10b: 56 Tests, davon fünf für Tarifkatalog, Features, Verfügbarkeit, Limits und ungültige Eingaben. Der aktuelle Gesamtstand ist in `docs/quality-assurance.md` dokumentiert.
 - `npx tsc --noEmit`, `npm run lint` und `npm run build`: erfolgreich.
 - Loopback-Smoke-Test: `/einstellungen` mit HTTP 200; Tarifübersicht und externe Hinweise gerendert, kein Kauf- oder Checkout-Button vorhanden.
 - Keine Zahlung, kein Provider-Aufruf, kein Checkout, keine Abo-Aktivierung und kein Enterprise-Vertrag durchgeführt.
