@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AuthControls } from "@/components/auth/AuthControls";
 import {
   BookOpen,
   CalendarDays,
@@ -53,6 +54,7 @@ export function Navbar() {
             );
           })}
         </nav>
+        <AuthControls />
       </div>
     </header>
   );

@@ -2,7 +2,7 @@
 
 ## Status
 
-Die Migration und der Repository-Adapter sind vorbereitet. Es wurde noch kein Supabase-Projekt erstellt, keine entfernte Migration ausgeführt und kein Deployment vorgenommen.
+Die Migration, der Repository-Adapter und die lokalen Auth-Grundlagen sind vorbereitet. Es wurde noch kein Supabase-Projekt erstellt, keine entfernte Migration ausgeführt und kein Deployment vorgenommen.
 
 ## Projektvoraussetzungen
 
@@ -27,10 +27,19 @@ Die Tabelle speichert zunächst den gesamten versionierten `AppState` als JSONB.
 3. Den validierten Zustand mit `SupabaseRepository.write()` dem angemeldeten Benutzer zuordnen.
 4. Danach lesen und vergleichen, bevor die lokale Persistenz abgeschaltet wird.
 
+## Lokal implementierte Auth-Grundlagen
+
+- `src/lib/supabase/client.ts` erstellt den Browser-Client erst bei Verwendung und bleibt ohne öffentliche Projektwerte deaktiviert.
+- `src/lib/supabase/server.ts` bündelt die serverseitige Benutzerabfrage als Data Access Layer.
+- `src/lib/supabase/route-client.ts` übernimmt Request-Cookies sowie Supabase-Cookie- und Cache-Header für Antworten.
+- `/login` enthält Login und Registrierung; die Navigation enthält den Login-/Logout-Zustand.
+- `src/proxy.ts` aktualisiert Supabase-Sessions. Er ist ausdrücklich noch keine vollständige Seitenautorisierung.
+- `GET` und `PUT /api/state` verlangen Konfiguration und eine gültige User-Session. Ohne Konfiguration liefern sie `503`, ohne Session `401`; die bestehende Oberfläche verwendet diese API noch nicht.
+
 ## Noch offen
 
 - Supabase-Projekt und EU-Region
-- Auth-Session-Client und Login-/Logout-Oberfläche
-- Geschützte Server-Endpunkte beziehungsweise Server Functions
-- Automatische Übernahme des JSON-Exports beim ersten Login
+- Umgebungsvariablen und echte Login-/Logout-Integrationstests
+- Produktive Seitenautorisierung und automatische Übernahme des JSON-Exports beim ersten Login
 - Entfernte Migration und Integrationstests gegen ein Testprojekt
+- Umstellung der bestehenden Zustand-Verwaltung von localStorage auf die State-API

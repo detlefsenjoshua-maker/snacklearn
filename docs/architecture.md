@@ -31,7 +31,7 @@ Der lokale JSON-Adapter ist ausdrücklich **kein Ersatz für die produktive Date
 
 Für Schritt 4 wurde Supabase ausgewählt. Die vorbereitete Migration `supabase/migrations/001_app_states.sql` speichert zunächst einen versionierten JSONB-Gesamtzustand pro `auth.users`-ID. RLS-Policies beschränken jeden Zugriff auf `auth.uid() = user_id`; der Adapter verlangt zusätzlich eine gültige User-Session und darf nicht mit einem Service-Role-Client verwendet werden. Diese Übergangslösung macht das Schreiben atomar. Normalisierte Fach-Tabellen sind ein späterer Schritt.
 
-Details und die noch offenen externen Freigaben stehen in `docs/supabase-setup.md`.
+Ergänzend sind lokale Browser-/Server-Clients, Login/Logout, ein Session-Proxy und eine geschützte State-API vorbereitet. Ohne Supabase-Konfiguration bleibt die API mit `503` geschlossen; die bestehende Oberfläche arbeitet weiter lokal. Details und die noch offenen externen Freigaben stehen in `docs/supabase-setup.md`.
 
 ## Nicht Bestandteil dieses Blocks
 

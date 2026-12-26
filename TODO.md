@@ -9,7 +9,8 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 - [x] **Schritt 3: Lokale Datenmigration vorbereiten** – JSON-Export und validierten Import für den vorhandenen Zustand bereitstellen.
 - [ ] **Schritt 4: Produktiv-Backend und Authentifizierung** – Datenbank, EU-Hosting, Benutzerkonten, Autorisierung und serverseitige Persistenz anbinden.
   - [x] **Schritt 4a: Supabase-Grundlagen** – RLS-Migration und benutzerbezogener Repository-Adapter implementiert und mit Mocks geprüft.
-  - [ ] **Schritt 4b: Supabase-Projekt und Auth** – EU-Projekt, entfernte Migration, Session-Client, Login/Logout und geschützte Endpunkte.
+  - [x] **Schritt 4b: Lokale Auth-Grundlagen** – Browser-/Server-Clients, Login/Logout, Session-Proxy und geschützte State-API ohne Remote-Zugriff implementiert.
+  - [ ] **Schritt 4c: Supabase-Projekt und produktive Auth** – EU-Projekt, entfernte Migration, Umgebungsvariablen, Integrationstests und produktive Seitenfreigabe.
 - [ ] **Schritt 5: Echte Dokumentenpipeline** – PDF-/Bild-/Folien-Upload, OCR, Textextraktion, Validierung und Verarbeitungsstatus.
 - [ ] **Schritt 6: KI-Kurserstellung** – Themen und Unterlagen in variable viele Lektionen umwandeln; 5-/10-Minuten-Auswahl vor der finalen Generierung.
 - [ ] **Schritt 7: Lernmedien und Quizqualität** – beschriftete Bilder, Vorlesestimme, Denkfehler-Quizze und Snack Hop.

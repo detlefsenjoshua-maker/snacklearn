@@ -12,6 +12,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
 - **PWA** – auf Android-Geräten als App installierbar
 - **Datensicherung** – versionierter JSON-Export und validierter Import unter `/einstellungen`
+- **Auth-Vorbereitung** – `/login`, Login-/Logout-Controls und geschützte `/api/state`-Route; ohne Supabase-Konfiguration bleibt die Cloud-Anbindung deaktiviert
 
 ## Entwicklung
 
@@ -31,7 +32,7 @@ npm run lint     # ESLint
 | Sprache    | TypeScript                           |
 | Styling    | Tailwind CSS 4                       |
 | State      | Zustand (mit localStorage-Persistenz)|
-| Backend    | Supabase-Adapter vorbereitet; noch nicht verbunden |
+| Backend    | Supabase-Adapter und lokale Auth-Grundlagen; noch nicht verbunden |
 | Diagramme  | Recharts                             |
 | Upload     | react-dropzone                       |
 | PDF        | jsPDF                                |
@@ -42,8 +43,9 @@ npm run lint     # ESLint
 
 ```
 src/
-├── app/                 # Seiten (Dashboard, Fächer, Lernen, Kalender, Upload, Einstellungen)
+├── app/                 # Seiten, Login und geschützte State-API
 ├── components/
+│   ├── auth/            # Login, Registrierung und Logout
 │   ├── dashboard/       # Tagesziel, Fortschritt, Wiederholungen, Termine
 │   ├── faecher/         # Fachkarten mit Fortschritts-Skala
 │   ├── kalender/        # Monatsansicht mit Terminverwaltung
@@ -59,6 +61,7 @@ src/
     ├── state-codec.ts       # Validierung und Versionierung des Datenstands
     ├── persistence.ts       # Browser-Export und -Import
     ├── server/              # Repository-Verträge, JSON- und Supabase-Adapter
+    ├── supabase/            # Browser-, Server- und Route-Clients
     └── pdf-export.ts        # PDF-Generierung
 ```
 
