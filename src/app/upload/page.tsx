@@ -7,8 +7,8 @@ export default function UploadPage() {
         <h1 className="text-2xl font-bold tracking-tight">Material hochladen</h1>
         <p className="mt-1 text-zinc-500">
           Ziehe deine Unterlagen per Drag &amp; Drop herein. PDF- und Textdateien
-          werden lokal ausgelesen; OCR, PowerPoint-Verarbeitung und die
-          KI-generierten Lerneinheiten folgen in späteren Schritten.
+          werden lokal ausgelesen; OCR und die KI-generierten Lerneinheiten
+          folgen in späteren Schritten.
         </p>
       </div>
       <DropZone />

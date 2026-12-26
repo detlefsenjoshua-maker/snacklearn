@@ -10,6 +10,14 @@
 - Extrahierter Text, Seitenzahl, Verarbeitungsstatus und Fehlermeldungen werden in der Dateiliste angezeigt. Eine Textvorschau ist aufklappbar.
 - Jeder Upload erhält sofort eine eigene ID; parallele Verarbeitungen überschreiben sich nicht mehr.
 
+## Schritt 5b – implementiert
+
+- PPTX-Dateien werden mit JSZip gelesen; Folien werden numerisch sortiert und mit `Folie N` überschrieben.
+- Der XML-Parser liest ausschließlich `a:t`-Textelemente und deaktiviert externe Entity-Auflösung.
+- Standard- und numerische XML-Entities werden sicher dekodiert.
+- Das alte binäre PPT-Format wird mit einem klaren Hinweis auf das PPTX-Format abgelehnt.
+- Leere Präsentationen und Präsentationen ohne extrahierbaren Text erzeugen einen Fehlerstatus.
+
 ## Speichergrenze
 
 Der extrahierte Text wird derzeit zusammen mit dem übrigen Zustand im localStorage gespeichert. Pro Datei werden höchstens 100.000 Zeichen persistiert. Kürzungen sind im Datensatz mit `textTruncated: true` gekennzeichnet und in der Oberfläche sichtbar. Die Originaldatei wird nicht dauerhaft gespeichert.
@@ -19,7 +27,6 @@ Für große Dokumente und die spätere KI-Verarbeitung sind IndexedDB beziehungs
 ## Noch nicht implementiert
 
 - OCR für Fotos und eingescannte PDFs.
-- PPT-/PPTX-Textextraktion.
 - Virenprüfung und serverseitige Upload-Validierung.
 - Automatische Generierung von Lerneinheiten, Quizfragen und Wiederholungskarten aus dem Text.
 - Dauerhafte Ablage der Originaldateien.

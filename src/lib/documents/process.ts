@@ -1,5 +1,6 @@
 import type { DocumentKind } from "../types";
 import { extractPdfText } from "./pdf";
+import { extractPptxText } from "./pptx";
 
 export const MAX_STORED_TEXT_CHARACTERS = 100_000;
 
@@ -40,5 +41,10 @@ export async function processDocumentFile(
     throw new Error("Die OCR-Verarbeitung für Bilder ist noch nicht implementiert.");
   }
 
-  throw new Error("Die PPTX-Textextraktion ist noch nicht implementiert.");
+  if (file.name.toLowerCase().endsWith(".ppt")) {
+    throw new Error("Das alte PPT-Format wird nicht unterstützt. Bitte lade die Datei als PPTX hoch.");
+  }
+
+  const result = await extractPptxText(file);
+  return { ...result, ...limitStoredText(result.extractedText) };
 }
