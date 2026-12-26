@@ -66,7 +66,7 @@ export function ProgressOverview() {
       </div>
 
       <p className="mt-4 text-xs text-zinc-400">
-        Skala 1–10 in 0,5er-Schritten – passe den Fortschritt auf der Fächer-Seite an.
+        Automatisch aus Einheiten, Quiz und Karten (50/30/20) – auf der Fächer-Seite manuell übersteuerbar.
       </p>
     </div>
   );

@@ -111,3 +111,57 @@ test("validiert optionale Denkfehler-Hinweise in Quizfragen", () => {
   };
   assert.throws(() => parseAppState(JSON.stringify(invalidState)), /gültigen Snacklearn-Datenstand/);
 });
+
+test("migriert Lerntracking-Felder rückwärtskompatibel", () => {
+  const legacy = {
+    ...emptyState,
+    sessions: [{
+      id: "old-session",
+      date: "2026-01-01T00:00:00.000Z",
+      durationMinutes: 2,
+      unitsCompleted: 1,
+    }],
+  };
+  assert.deepEqual(parseAppState(JSON.stringify(legacy)), legacy);
+
+  const state = {
+    ...legacy,
+    subjects: [{
+      id: "subject-1",
+      name: "BWL",
+      shortName: "BWL",
+      color: "blue",
+      progress: 5,
+      progressMode: "automatic",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    }],
+    sessions: [{
+      id: "new-session",
+      date: "2026-01-01T00:00:00.000Z",
+      durationMinutes: 1.5,
+      durationSeconds: 90,
+      source: "snack-hop",
+      unitsCompleted: 0,
+    }],
+    quizAttempts: [{
+      id: "attempt-1",
+      questionId: "question-1",
+      unitId: "unit-1",
+      subjectId: "subject-1",
+      answeredAt: "2026-01-01T00:00:00.000Z",
+      selectedAnswer: "Antwort",
+      correct: true,
+      responseSeconds: 30,
+    }],
+  };
+  assert.deepEqual(parseAppState(serializeAppState(state)), state);
+
+  assert.throws(() => parseAppState(JSON.stringify({
+    ...state,
+    quizAttempts: [{ ...state.quizAttempts[0], responseSeconds: -1 }],
+  })), /gültigen Snacklearn-Datenstand/);
+  assert.throws(() => parseAppState(JSON.stringify({
+    ...state,
+    sessions: [{ ...state.sessions[0], source: "unbekannt" }],
+  })), /gültigen Snacklearn-Datenstand/);
+});

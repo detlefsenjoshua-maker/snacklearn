@@ -18,6 +18,7 @@ export interface Subject {
   shortName: string;
   color: SubjectColor;
   progress: number; // 1–10 in 0.5 steps
+  progressMode?: "manual" | "automatic";
   createdAt: string;
 }
 
@@ -67,12 +68,27 @@ export interface CalendarEvent {
   description?: string;
 }
 
+export type StudySessionSource = "manual" | "unit" | "quiz" | "snack-hop";
+
 export interface StudySession {
   id: string;
   date: string;
   durationMinutes: number;
+  durationSeconds?: number;
+  source?: StudySessionSource;
   subjectId?: string;
   unitsCompleted: number;
+}
+
+export interface QuizAttempt {
+  id: string;
+  questionId: string;
+  unitId: string;
+  subjectId: string;
+  answeredAt: string;
+  selectedAnswer: string;
+  correct: boolean;
+  responseSeconds: number;
 }
 
 export interface UploadedFile {
@@ -99,6 +115,7 @@ export interface AppState {
   reviewCards: ReviewCard[];
   events: CalendarEvent[];
   sessions: StudySession[];
+  quizAttempts?: QuizAttempt[];
   files: UploadedFile[];
   dailyGoalMinutes: number;
   preferredUnitDuration: UnitDuration;

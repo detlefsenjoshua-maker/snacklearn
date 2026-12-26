@@ -4,7 +4,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 
 ## Features
 
-- **Dashboard** – Tagesziel (standardmäßig 50 Min) mit grafischer Wochenübersicht, Fortschritt pro Fach, fällige Wiederholungen und anstehende Termine
+- **Dashboard** – Tagesziel mit tatsächlich gemessener aktiver Lernzeit, Wochenübersicht, adaptivem Fachfortschritt, fälligen Wiederholungen und Terminen
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
 - **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit Denkfehler-Feedback und Fehlerauswertung (**Active Recall**), Karteikarten nach **SM-2** sowie **Snack Hop** mit Countdown und XP
@@ -70,7 +70,7 @@ src/
 
 ## Roadmap und Backend
 
-Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md). Lokale Lernmedien sind in [`docs/learning-media.md`](docs/learning-media.md), Quiz und Snack Hop in [`docs/learning-sessions.md`](docs/learning-sessions.md) beschrieben.
+Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md). Lokale Lernmedien sind in [`docs/learning-media.md`](docs/learning-media.md), Quiz und Snack Hop in [`docs/learning-sessions.md`](docs/learning-sessions.md), Lerntracking in [`docs/learning-tracking.md`](docs/learning-tracking.md) beschrieben.
 
 ## Hinweis
 

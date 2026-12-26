@@ -2,6 +2,7 @@ import type {
   AppState,
   CalendarEvent,
   LearningUnit,
+  QuizAttempt,
   QuizQuestion,
   ReviewCard,
   Subject,
@@ -60,6 +61,7 @@ function isSubject(value: unknown): value is Subject {
     value.progress >= 1 &&
     value.progress <= 10 &&
     Number.isInteger(value.progress * 2) &&
+    (value.progressMode === undefined || value.progressMode === "manual" || value.progressMode === "automatic") &&
     isString(value.createdAt)
   );
 }
@@ -137,9 +139,32 @@ function isStudySession(value: unknown): value is StudySession {
     isString(value.date) &&
     isNumber(value.durationMinutes) &&
     value.durationMinutes >= 0 &&
+    (value.durationSeconds === undefined ||
+      (isNumber(value.durationSeconds) && Number.isInteger(value.durationSeconds) && value.durationSeconds >= 0)) &&
+    (value.source === undefined ||
+      value.source === "manual" ||
+      value.source === "unit" ||
+      value.source === "quiz" ||
+      value.source === "snack-hop") &&
     isOptionalString(value.subjectId) &&
     isNumber(value.unitsCompleted) &&
     value.unitsCompleted >= 0
+  );
+}
+
+function isQuizAttempt(value: unknown): value is QuizAttempt {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.questionId) &&
+    isString(value.unitId) &&
+    isString(value.subjectId) &&
+    isString(value.answeredAt) &&
+    isString(value.selectedAnswer) &&
+    typeof value.correct === "boolean" &&
+    isNumber(value.responseSeconds) &&
+    Number.isInteger(value.responseSeconds) &&
+    value.responseSeconds >= 0
   );
 }
 
@@ -188,6 +213,8 @@ export function isAppState(value: unknown): value is AppState {
     value.events.every(isCalendarEvent) &&
     Array.isArray(value.sessions) &&
     value.sessions.every(isStudySession) &&
+    (value.quizAttempts === undefined ||
+      (Array.isArray(value.quizAttempts) && value.quizAttempts.every(isQuizAttempt))) &&
     Array.isArray(value.files) &&
     value.files.every(isUploadedFile) &&
     isNumber(value.dailyGoalMinutes) &&

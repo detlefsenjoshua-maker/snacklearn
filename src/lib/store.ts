@@ -4,6 +4,7 @@ import type {
   AppState,
   CalendarEvent,
   LearningUnit,
+  QuizAttempt,
   QuizQuestion,
   ReviewCard,
   Subject,
@@ -13,11 +14,14 @@ import type {
 } from "./types";
 import { scheduleReview, type RecallRating } from "./spaced-repetition";
 import { materializeCourse, type GeneratedCourseDraft } from "./course-generation";
+import { recalculateSubjectProgress } from "./learning-progress";
 
 interface AppStore extends AppState {
+  quizAttempts: QuizAttempt[];
   replaceState: (state: AppState) => void;
   addSubject: (subject: Omit<Subject, "id" | "createdAt">) => void;
   updateSubjectProgress: (id: string, progress: number) => void;
+  setSubjectProgressMode: (id: string, mode: "manual" | "automatic") => void;
   removeSubject: (id: string) => void;
   addUnit: (unit: Omit<LearningUnit, "id" | "createdAt" | "completed">) => void;
   completeUnit: (id: string) => void;
@@ -26,6 +30,7 @@ interface AppStore extends AppState {
   addReviewCard: (card: Omit<ReviewCard, "easeFactor" | "interval" | "repetitions" | "nextReviewDate">) => void;
   addGeneratedCourse: (subjectId: string, duration: UnitDuration, draft: GeneratedCourseDraft) => void;
   reviewCard: (id: string, rating: RecallRating) => void;
+  recordQuizAttempt: (attempt: Omit<QuizAttempt, "id">) => void;
   addEvent: (event: Omit<CalendarEvent, "id">) => void;
   removeEvent: (id: string) => void;
   addSession: (session: Omit<StudySession, "id">) => void;
@@ -53,6 +58,12 @@ function uid(): string {
   return crypto.randomUUID();
 }
 
+function automaticSubjects(
+  state: Pick<AppState, "subjects" | "units" | "questions" | "quizAttempts" | "reviewCards">
+): Subject[] {
+  return recalculateSubjectProgress(state);
+}
+
 const defaultSubjects: Subject[] = [
   { id: "bwl-allg", name: "Allgemeine BWL", shortName: "ABWL", color: "blue", progress: 1, createdAt: new Date().toISOString() },
   { id: "buchfuehrung", name: "Buchführung", shortName: "Buchfü", color: "green", progress: 1, createdAt: new Date().toISOString() },
@@ -71,17 +82,18 @@ export const useAppStore = create<AppStore>()(
       reviewCards: [],
       events: [],
       sessions: [],
+      quizAttempts: [],
       files: [],
       dailyGoalMinutes: 50,
       preferredUnitDuration: 5,
 
-      replaceState: (state) => set(() => ({ ...state })),
+      replaceState: (state) => set(() => ({ ...state, quizAttempts: state.quizAttempts ?? [] })),
 
       addSubject: (subject) =>
         set((state) => ({
           subjects: [
             ...state.subjects,
-            { ...subject, id: uid(), createdAt: new Date().toISOString() },
+            { ...subject, id: uid(), progressMode: "automatic", createdAt: new Date().toISOString() },
           ],
         })),
 
@@ -89,10 +101,26 @@ export const useAppStore = create<AppStore>()(
         set((state) => ({
           subjects: state.subjects.map((s) =>
             s.id === id
-              ? { ...s, progress: Math.min(10, Math.max(1, Math.round(progress * 2) / 2)) }
+              ? {
+                  ...s,
+                  progress: Math.min(10, Math.max(1, Math.round(progress * 2) / 2)),
+                  progressMode: "manual",
+                }
               : s
           ),
         })),
+
+      setSubjectProgressMode: (id, mode) =>
+        set((state) => {
+          const subjects = state.subjects.map((subject) =>
+            subject.id === id ? { ...subject, progressMode: mode } : subject
+          );
+          return {
+            subjects: mode === "automatic"
+              ? automaticSubjects({ ...state, subjects })
+              : subjects,
+          };
+        }),
 
       removeSubject: (id) =>
         set((state) => ({
@@ -100,8 +128,8 @@ export const useAppStore = create<AppStore>()(
         })),
 
       addUnit: (unit) =>
-        set((state) => ({
-          units: [
+        set((state) => {
+          const units = [
             ...state.units,
             {
               ...unit,
@@ -109,28 +137,19 @@ export const useAppStore = create<AppStore>()(
               createdAt: new Date().toISOString(),
               completed: false,
             },
-          ],
-        })),
+          ];
+          return { units, subjects: automaticSubjects({ ...state, units }) };
+        }),
 
       completeUnit: (id) =>
         set((state) => {
-          const unit = state.units.find((u) => u.id === id);
+          const unit = state.units.find((item) => item.id === id);
           if (!unit || unit.completed) return state;
-          const session: StudySession = {
-            id: uid(),
-            date: new Date().toISOString(),
-            durationMinutes: unit.duration,
-            subjectId: unit.subjectId,
-            unitsCompleted: 1,
-          };
-          return {
-            units: state.units.map((u) =>
-              u.id === id
-                ? { ...u, completed: true, completedAt: new Date().toISOString() }
-                : u
-            ),
-            sessions: [...state.sessions, session],
-          };
+          const completedAt = new Date().toISOString();
+          const units = state.units.map((item) =>
+            item.id === id ? { ...item, completed: true, completedAt } : item
+          );
+          return { units, subjects: automaticSubjects({ ...state, units }) };
         }),
 
       setUnitDuration: (id, duration) =>
@@ -144,8 +163,8 @@ export const useAppStore = create<AppStore>()(
         })),
 
       addReviewCard: (card) =>
-        set((state) => ({
-          reviewCards: [
+        set((state) => {
+          const reviewCards = [
             ...state.reviewCards,
             {
               ...card,
@@ -155,8 +174,9 @@ export const useAppStore = create<AppStore>()(
               repetitions: 0,
               nextReviewDate: new Date().toISOString(),
             },
-          ],
-        })),
+          ];
+          return { reviewCards, subjects: automaticSubjects({ ...state, reviewCards }) };
+        }),
 
       addGeneratedCourse: (subjectId, duration, draft) => {
         const generated = materializeCourse({
@@ -166,19 +186,57 @@ export const useAppStore = create<AppStore>()(
           createdAt: new Date().toISOString(),
           createId: uid,
         });
-        set((state) => ({
-          units: [...state.units, ...generated.units],
-          questions: [...state.questions, ...generated.questions],
-          reviewCards: [...state.reviewCards, ...generated.reviewCards],
-        }));
+        set((state) => {
+          const units = [...state.units, ...generated.units];
+          const questions = [...state.questions, ...generated.questions];
+          const reviewCards = [...state.reviewCards, ...generated.reviewCards];
+          return {
+            units,
+            questions,
+            reviewCards,
+            subjects: automaticSubjects({ ...state, units, questions, reviewCards }),
+          };
+        });
       },
 
       reviewCard: (id, rating) =>
-        set((state) => ({
-          reviewCards: state.reviewCards.map((c) =>
-            c.id === id ? scheduleReview(c, rating) : c
-          ),
-        })),
+        set((state) => {
+          const reviewCards = state.reviewCards.map((card) =>
+            card.id === id ? scheduleReview(card, rating) : card
+          );
+          return { reviewCards, subjects: automaticSubjects({ ...state, reviewCards }) };
+        }),
+
+      recordQuizAttempt: (attempt) =>
+        set((state) => {
+          const quizAttempts = [...state.quizAttempts, { ...attempt, id: uid() }];
+          const answeredAt = new Date(attempt.answeredAt);
+          const reviewCards = state.reviewCards.map((card) =>
+            card.unitId === attempt.unitId
+              ? scheduleReview(card, attempt.correct ? "good" : "again", answeredAt)
+              : card
+          );
+          const sessions = attempt.responseSeconds > 0
+            ? [
+                ...state.sessions,
+                {
+                  id: uid(),
+                  date: attempt.answeredAt,
+                  durationMinutes: attempt.responseSeconds / 60,
+                  durationSeconds: attempt.responseSeconds,
+                  source: "quiz" as const,
+                  subjectId: attempt.subjectId,
+                  unitsCompleted: 0,
+                },
+              ]
+            : state.sessions;
+          return {
+            quizAttempts,
+            reviewCards,
+            sessions,
+            subjects: automaticSubjects({ ...state, quizAttempts, reviewCards }),
+          };
+        }),
 
       addEvent: (event) =>
         set((state) => ({
@@ -192,7 +250,15 @@ export const useAppStore = create<AppStore>()(
 
       addSession: (session) =>
         set((state) => ({
-          sessions: [...state.sessions, { ...session, id: uid() }],
+          sessions: [
+            ...state.sessions,
+            {
+              ...session,
+              id: uid(),
+              durationSeconds: session.durationSeconds ?? Math.round(session.durationMinutes * 60),
+              source: session.source ?? "manual",
+            },
+          ],
         })),
 
       addFile: (file) => {

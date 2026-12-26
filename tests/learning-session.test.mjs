@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  activePeriodSeconds,
   buildQuizOptions,
   createSnackHopItems,
   elapsedSecondsBetween,
+  formatMinutesFromSeconds,
+  pauseActivePeriod,
   remainingHopSeconds,
+  resumeActivePeriod,
+  sessionDurationSeconds,
   shuffleItems,
   snackHopXp,
 } from "../src/lib/learning-session.ts";
@@ -80,6 +85,27 @@ test("berechnet verstrichene und verbleibende Hop-Zeit an den Grenzen", () => {
   assert.equal(remainingHopSeconds(5, startedAt, startedAt + 300_000), 0);
   assert.equal(remainingHopSeconds(5, startedAt, startedAt + 360_000), 0);
   assert.throws(() => elapsedSecondsBetween(startedAt, startedAt - 1), /Lernzeitraum/);
+});
+
+test("rechnet alte und neue Sessions um und formatiert Sekundengenauigkeit", () => {
+  assert.equal(sessionDurationSeconds({ durationMinutes: 2 }), 120);
+  assert.equal(sessionDurationSeconds({ durationMinutes: 1.5, durationSeconds: 90 }), 90);
+  assert.equal(formatMinutesFromSeconds(90), "1,5");
+  assert.equal(formatMinutesFromSeconds(60), "1");
+  assert.equal(formatMinutesFromSeconds(0), "0");
+});
+
+test("pausiert aktive Lernperioden bei ausgeblendetem Tab ohne Doppelzählung", () => {
+  const running = { accumulatedSeconds: 10, startedAt: 1000 };
+  assert.equal(activePeriodSeconds(running, 61_000), 70);
+  const paused = pauseActivePeriod(running, 61_000);
+  assert.deepEqual(paused, { accumulatedSeconds: 70, startedAt: null });
+  assert.equal(activePeriodSeconds(paused, 999_000), 70);
+  assert.equal(pauseActivePeriod(paused, 999_000), paused);
+
+  const resumed = resumeActivePeriod(paused, 100_000);
+  assert.equal(resumeActivePeriod(resumed, 200_000), resumed);
+  assert.equal(activePeriodSeconds(resumed, 160_000), 130);
 });
 
 test("berechnet Snack-Hop-XP und weist unmögliche Auswertungen zurück", () => {

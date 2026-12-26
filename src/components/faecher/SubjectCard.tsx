@@ -19,12 +19,13 @@ interface SubjectCardProps {
 }
 
 export function SubjectCard({ subject }: SubjectCardProps) {
-  const { updateSubjectProgress, removeSubject, units } = useAppStore();
+  const { updateSubjectProgress, setSubjectProgressMode, removeSubject, units } = useAppStore();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const colors = colorClasses[subject.color];
 
   const subjectUnits = units.filter((u) => u.subjectId === subject.id);
   const completedUnits = subjectUnits.filter((u) => u.completed).length;
+  const automatic = subject.progressMode !== "manual";
 
   const step = (direction: 1 | -1) => {
     const next = Math.min(10, Math.max(1, subject.progress + direction * 0.5));
@@ -73,7 +74,7 @@ export function SubjectCard({ subject }: SubjectCardProps) {
 
       <div className="mb-3">
         <div className="mb-1 flex items-center justify-between text-sm">
-          <span className="text-zinc-500">Fortschritt</span>
+          <span className="text-zinc-500">Fortschritt · {automatic ? "automatisch" : "manuell"}</span>
           <span className="font-bold tabular-nums">
             {subject.progress.toFixed(1).replace(".", ",")}
             <span className="font-normal text-zinc-400"> / 10</span>
@@ -130,6 +131,13 @@ export function SubjectCard({ subject }: SubjectCardProps) {
           </span>
         )}
       </div>
+      <button
+        type="button"
+        onClick={() => setSubjectProgressMode(subject.id, automatic ? "manual" : "automatic")}
+        className="mt-3 text-xs font-medium text-amber-700 underline underline-offset-2 dark:text-amber-400"
+      >
+        {automatic ? "Auf manuell umstellen" : "Fortschritt automatisch berechnen"}
+      </button>
     </div>
   );
 }

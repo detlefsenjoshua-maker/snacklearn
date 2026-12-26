@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Clock, Eye, Flame, Play, RotateCcw, X, XCircle, Zap } from "lucide-react";
-import { createSnackHopItems, elapsedSecondsBetween, remainingHopSeconds, snackHopXp, type SnackHopItem } from "@/lib/learning-session";
+import { createSnackHopItems, remainingHopSeconds, snackHopXp, type SnackHopItem } from "@/lib/learning-session";
 import { getDueCards } from "@/lib/spaced-repetition";
 import { useAppStore } from "@/lib/store";
 import type { RecallRating } from "@/lib/spaced-repetition";
 import type { UnitDuration } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
+import { useActivePeriod } from "@/lib/use-active-period";
 
 type HopStatus = "idle" | "active" | "finished";
 
@@ -17,7 +18,7 @@ function formatElapsed(seconds: number): string {
 }
 
 export function SnackHop() {
-  const { questions, reviewCards, units, reviewCard } = useAppStore();
+  const { questions, reviewCards, units, reviewCard, addSession } = useAppStore();
   const now = useNow();
   const dueCards = useMemo(
     () => now ? getDueCards(reviewCards, now) : [],
@@ -34,6 +35,9 @@ export function SnackHop() {
   const [startedAt, setStartedAt] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState(duration * 60);
+  const [hopKey, setHopKey] = useState("idle");
+  const getHopSeconds = useActivePeriod(hopKey);
+  const recorded = useRef(false);
 
   const currentItem = items[currentIndex];
   const correctCount = results.filter(Boolean).length;
@@ -51,6 +55,8 @@ export function SnackHop() {
       seed
     );
     if (nextItems.length === 0) return;
+    recorded.current = false;
+    setHopKey(seed);
     setItems(nextItems);
     setCurrentIndex(0);
     setSelectedAnswer(null);
@@ -63,10 +69,28 @@ export function SnackHop() {
     setStatus("active");
   };
 
-  const finishHop = (finishedAt: number) => {
-    setElapsedSeconds(elapsedSecondsBetween(startedAt, finishedAt));
+  const finishHop = useCallback((finishedAt: number) => {
+    if (recorded.current) return;
+    recorded.current = true;
+    const activeSeconds = getHopSeconds(finishedAt);
+    const subjectIds = new Set(items.flatMap((item) => {
+      if (item.kind === "review") return [item.card.subjectId];
+      const unit = units.find((candidate) => candidate.id === item.question.unitId);
+      return unit ? [unit.subjectId] : [];
+    }));
+    if (activeSeconds > 0) {
+      addSession({
+        date: new Date(finishedAt).toISOString(),
+        durationMinutes: activeSeconds / 60,
+        durationSeconds: activeSeconds,
+        source: "snack-hop",
+        subjectId: subjectIds.size === 1 ? [...subjectIds][0] : undefined,
+        unitsCompleted: 0,
+      });
+    }
+    setElapsedSeconds(activeSeconds);
     setStatus("finished");
-  };
+  }, [addSession, getHopSeconds, items, units]);
 
   const handleNext = (finishedAt: number) => {
     if (currentIndex + 1 >= items.length) {
@@ -98,16 +122,12 @@ export function SnackHop() {
     if (status !== "active") return;
     const timer = window.setInterval(() => {
       const currentTime = Date.now();
-      const elapsed = elapsedSecondsBetween(startedAt, currentTime);
       const remaining = remainingHopSeconds(duration, startedAt, currentTime);
       setRemainingSeconds(remaining);
-      if (remaining === 0) {
-        setElapsedSeconds(elapsed);
-        setStatus("finished");
-      }
+      if (remaining === 0) finishHop(currentTime);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [status, startedAt, duration]);
+  }, [status, startedAt, duration, finishHop]);
 
   if (!now) {
     return <div className="h-64 animate-pulse rounded-2xl bg-white dark:bg-zinc-900" />;
@@ -162,7 +182,11 @@ export function SnackHop() {
         <p className="mt-2 text-sm text-zinc-500">
           {results.length} Aufgaben · {correctCount} starke Antworten · {formatElapsed(elapsedSeconds)}
         </p>
-        <p className="mt-1 text-xs text-zinc-400">Diese XP-Auswertung gilt nur für die aktuelle Sitzung.</p>
+        <p className="mt-1 text-xs text-zinc-400">
+          {elapsedSeconds > 0
+            ? "XP bleiben Sitzungsdaten; die aktive Lernzeit wurde gespeichert."
+            : "XP bleiben Sitzungsdaten; es wurde keine aktive Lernzeit gemessen."}
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={startHop} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-500">
             <RotateCcw className="h-4 w-4" /> Neuer Hop
@@ -192,7 +216,7 @@ export function SnackHop() {
         </span>
         <span className="font-semibold text-amber-600">{xp} XP</span>
         <span className="inline-flex items-center gap-1 text-xs text-zinc-500"><Clock className="h-3.5 w-3.5" /> {formatElapsed(remainingSeconds)}</span>
-        <button type="button" onClick={() => setStatus("idle")} className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-rose-600">
+        <button type="button" onClick={() => finishHop(Date.now())} className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-rose-600">
           <X className="h-3.5 w-3.5" /> Verlassen
         </button>
       </div>

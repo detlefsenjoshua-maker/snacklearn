@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Brain, CheckCircle2, RotateCcw, Shuffle, XCircle } from "lucide-react";
 import { buildQuizOptions, shuffleItems } from "@/lib/learning-session";
 import { useAppStore } from "@/lib/store";
+import { useActivePeriod } from "@/lib/use-active-period";
 
 interface AnswerRecord {
   questionId: string;
@@ -12,7 +13,7 @@ interface AnswerRecord {
 }
 
 export function Quiz() {
-  const { questions, units, subjects } = useAppStore();
+  const { questions, units, subjects, recordQuizAttempt } = useAppStore();
   const [subjectFilter, setSubjectFilter] = useState("");
   const [session, setSession] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -37,6 +38,7 @@ export function Quiz() {
   );
   const currentQuestion = sessionQuestions[currentIndex];
   const currentUnit = units.find((unit) => unit.id === currentQuestion?.unitId);
+  const getQuestionSeconds = useActivePeriod(`${session}:${currentIndex}:${currentQuestion?.id ?? "empty"}`);
   const correctCount = answers.filter((answer) => answer.correct).length;
   const incorrectAnswers = answers.flatMap((answer) => {
     const question = sessionQuestions.find((item) => item.id === answer.questionId);
@@ -61,8 +63,19 @@ export function Quiz() {
     resetAnswers();
   };
 
-  const handleAnswer = (answer: string) => {
+  const handleAnswer = (answer: string, answeredAt: number) => {
     if (!currentQuestion || selectedAnswer !== null) return;
+    if (currentUnit) {
+      recordQuizAttempt({
+        questionId: currentQuestion.id,
+        unitId: currentQuestion.unitId,
+        subjectId: currentUnit.subjectId,
+        answeredAt: new Date(answeredAt).toISOString(),
+        selectedAnswer: answer,
+        correct: answer === currentQuestion.correctAnswer,
+        responseSeconds: getQuestionSeconds(answeredAt),
+      });
+    }
     setSelectedAnswer(answer);
     setAnswers((current) => [
       ...current,
@@ -246,7 +259,7 @@ export function Quiz() {
               <button
                 key={option}
                 type="button"
-                onClick={() => handleAnswer(option)}
+                onClick={() => handleAnswer(option, Date.now())}
                 disabled={isAnswered}
                 aria-pressed={isSelected}
                 className={`flex w-full items-center justify-between rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-colors ${classes}`}

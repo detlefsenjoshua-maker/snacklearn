@@ -1,4 +1,4 @@
-import type { QuizQuestion, ReviewCard, UnitDuration } from "./types";
+import type { QuizQuestion, ReviewCard, StudySession, UnitDuration } from "./types";
 
 export type SnackHopItem =
   | { kind: "quiz"; question: QuizQuestion; options: string[] }
@@ -91,6 +91,39 @@ export function remainingHopSeconds(
 ): number {
   if (duration !== 5 && duration !== 10) throw new Error("Ungültige Hop-Dauer.");
   return Math.max(0, duration * 60 - elapsedSecondsBetween(startedAt, now));
+}
+
+export function sessionDurationSeconds(
+  session: Pick<StudySession, "durationMinutes" | "durationSeconds">
+): number {
+  return session.durationSeconds ?? Math.round(session.durationMinutes * 60);
+}
+
+export function formatMinutesFromSeconds(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) throw new Error("Ungültige Lernzeit.");
+  const minutes = Math.round((seconds / 60) * 10) / 10;
+  return String(minutes).replace(".", ",");
+}
+
+export interface ActivePeriod {
+  accumulatedSeconds: number;
+  startedAt: number | null;
+}
+
+export function activePeriodSeconds(period: ActivePeriod, now: number): number {
+  return period.accumulatedSeconds + (
+    period.startedAt === null ? 0 : elapsedSecondsBetween(period.startedAt, now)
+  );
+}
+
+export function pauseActivePeriod(period: ActivePeriod, now: number): ActivePeriod {
+  if (period.startedAt === null) return period;
+  return { accumulatedSeconds: activePeriodSeconds(period, now), startedAt: null };
+}
+
+export function resumeActivePeriod(period: ActivePeriod, now: number): ActivePeriod {
+  if (period.startedAt !== null) return period;
+  return { ...period, startedAt: now };
 }
 
 export function snackHopXp(completedItems: number, correctItems: number): number {
