@@ -8,6 +8,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
 - **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit typischen Denkfehlern (**Active Recall**) und Karteikarten nach dem **SM-2-Algorithmus** (**Spaced Repetition**)
+- **Kurs-Provider-Vertrag** – validierte Kursdaten, 5-/10-Minuten-Vorgabe und deterministischer Fake-Provider für Tests; echte KI-Anbindung weiterhin offen
 - **Kalender** – Lernplan mit **Klausurerterminen und Abgaben**, pro Fach filterbar
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
 - **PWA** – auf Android-Geräten als App installierbar
@@ -19,7 +20,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 ```bash
 npm install
 npm run dev      # Entwicklungsserver auf http://localhost:3000
-npm run test     # Tests für den Datenvertrag
+npm run test     # Tests für Datenvertrag, Dokumente und Kursgenerierung
 npm run build    # Produktions-Build
 npm run lint     # ESLint
 ```
@@ -68,10 +69,10 @@ src/
 
 ## Roadmap und Backend
 
-Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md) und die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md).
+Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md).
 
 ## Hinweis
 
 PDF-, Text- und PPTX-Dateien sowie Bilder werden bereits lokal verarbeitet,
 inklusive OCR für Bilder und PDFs ohne Textlayer. Die KI-Generierung von
-Lerneinheiten, Quizfragen und Karteikarten ist noch nicht implementiert. Details zur lokalen Dokumentenablage und zu den Exportgrenzen stehen in `docs/documents.md`.
+Lerneinheiten, Quizfragen und Karteikarten ist noch nicht implementiert; der validierte Provider-Vertrag und ein Fake nur für Tests sind vorbereitet. Details zur lokalen Dokumentenablage und zu den Exportgrenzen stehen in `docs/documents.md`, zur Kurserstellung in `docs/course-generation.md`.

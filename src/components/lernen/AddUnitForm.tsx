@@ -6,8 +6,7 @@ import type { UnitDuration } from "@/lib/types";
 import { Plus, X } from "lucide-react";
 
 export function AddUnitForm() {
-  const { subjects, preferredUnitDuration, addUnit, addReviewCard } =
-    useAppStore();
+  const { subjects, preferredUnitDuration, addGeneratedCourse } = useAppStore();
   const [open, setOpen] = useState(false);
   const [subjectId, setSubjectId] = useState("");
   const [title, setTitle] = useState("");
@@ -19,23 +18,26 @@ export function AddUnitForm() {
     e.preventDefault();
     if (!title.trim() || !subjectId) return;
 
-    addUnit({
-      subjectId,
-      title: title.trim(),
-      description: description.trim(),
-      content: content.trim(),
-      duration,
-    });
-
-    // Automatically create a review card from the unit content (front = title, back = description)
-    // In production this would be AI-generated from the material.
-    const unitId = crypto.randomUUID();
-    addReviewCard({
-      id: unitId,
-      unitId,
-      subjectId,
-      front: title.trim(),
-      back: description.trim() || content.trim().slice(0, 200),
+    const normalizedTitle = title.trim();
+    const normalizedDescription = description.trim();
+    const normalizedContent = content.trim();
+    addGeneratedCourse(subjectId, duration, {
+      units: [
+        {
+          key: "manual-unit",
+          title: normalizedTitle,
+          description: normalizedDescription,
+          content: normalizedContent || normalizedDescription || normalizedTitle,
+        },
+      ],
+      questions: [],
+      reviewCards: [
+        {
+          unitKey: "manual-unit",
+          front: normalizedTitle,
+          back: normalizedDescription || normalizedContent.slice(0, 200) || normalizedTitle,
+        },
+      ],
     });
 
     setTitle("");

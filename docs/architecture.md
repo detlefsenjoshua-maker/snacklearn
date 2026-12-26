@@ -33,6 +33,10 @@ Für Schritt 4 wurde Supabase ausgewählt. Die vorbereitete Migration `supabase/
 
 Ergänzend sind lokale Browser-/Server-Clients, Login/Logout, ein Session-Proxy und eine geschützte State-API vorbereitet. Ohne Supabase-Konfiguration bleibt die API mit `503` geschlossen; die bestehende Oberfläche arbeitet weiter lokal. Der JSONB-Gesamtzustand enthält keine IndexedDB-Blobs oder Volltexte; diese benötigen den vorgesehenen Objekt-Speicher. Details und die noch offenen externen Freigaben stehen in `docs/supabase-setup.md`.
 
+## Kursgenerierung ohne Live-API
+
+Schritt 6a ergänzt einen providerunabhängigen Vertrag für Anfragen und Ergebnis-Drafts, strikte Ein-/Ausgabevalidierung sowie eine atomare Materialisierung in Einheiten, Quizfragen und Wiederholungskarten. Ein separater deterministischer Fake-Provider dient ausschließlich Tests und lokaler Entwicklung. Er wird nicht vom Store importiert und ist keine echte KI-Kurserstellung. Schritt 6b bleibt für Provider-Auswahl, serverseitige Authentifizierung und Autorisierung, Secrets, Rate-Limiting, Benutzereinwilligung zur Dokumentenübertragung, Ergebnisvorschau und echte Integrationstests offen. Details stehen in `docs/course-generation.md`.
+
 ## Nicht Bestandteil dieses Blocks
 
 - Keine KI-Aufrufe zur Kurserstellung.

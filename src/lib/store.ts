@@ -12,6 +12,7 @@ import type {
   UploadedFile,
 } from "./types";
 import { scheduleReview, type RecallRating } from "./spaced-repetition";
+import { materializeCourse, type GeneratedCourseDraft } from "./course-generation";
 
 interface AppStore extends AppState {
   replaceState: (state: AppState) => void;
@@ -23,6 +24,7 @@ interface AppStore extends AppState {
   setUnitDuration: (id: string, duration: UnitDuration) => void;
   addQuestion: (question: Omit<QuizQuestion, "id">) => void;
   addReviewCard: (card: Omit<ReviewCard, "easeFactor" | "interval" | "repetitions" | "nextReviewDate">) => void;
+  addGeneratedCourse: (subjectId: string, duration: UnitDuration, draft: GeneratedCourseDraft) => void;
   reviewCard: (id: string, rating: RecallRating) => void;
   addEvent: (event: Omit<CalendarEvent, "id">) => void;
   removeEvent: (id: string) => void;
@@ -155,6 +157,21 @@ export const useAppStore = create<AppStore>()(
             },
           ],
         })),
+
+      addGeneratedCourse: (subjectId, duration, draft) => {
+        const generated = materializeCourse({
+          draft,
+          subjectId,
+          duration,
+          createdAt: new Date().toISOString(),
+          createId: uid,
+        });
+        set((state) => ({
+          units: [...state.units, ...generated.units],
+          questions: [...state.questions, ...generated.questions],
+          reviewCards: [...state.reviewCards, ...generated.reviewCards],
+        }));
+      },
 
       reviewCard: (id, rating) =>
         set((state) => ({
