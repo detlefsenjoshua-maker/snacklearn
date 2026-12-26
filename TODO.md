@@ -35,7 +35,7 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
   - [ ] **Schritt 10c: Echte Abrechnung und Enterprise** – Zahlungsanbieter, Abos, Rechnungen, Webhooks, Steuer-/Vertragsprozesse und produktive Freigaben; extern blockiert.
 - [ ] **Schritt 11: Qualität und Launch** – Tests, BWL-Fachevaluierung, Sicherheit, Datenschutz, Beta und Dokumentation.
   - [x] **Schritt 11a: Lokale Qualitäts- und Security-Grundlagen** – 63 Tests, relationale Profilimportprüfung, Security-Header, vollständige Loopback-Routenprüfung, Audit mit 0 Befunden sowie Qualitäts-, Threat-Model- und Datenflussdokumentation. Kein externer Security-Audit und keine echten Browser-/Gerätetests.
-  - [ ] **Schritt 11b: Fachreview, Beta und Launch** – BWL-Fachevaluierung, Barrierefreiheits-, Browser- und Gerätetests mit echten Nutzenden und Geräten, produktive Integrationen, Beta-Feedback und ausdrückliche Launch-Freigaben; extern blockiert.
+  - [ ] **Schritt 11b: Fachreview, Beta und Launch** – Prüfprotokolle in `docs/bwl-evaluation.md` und `docs/beta-launch.md` vorbereitet. BWL-Fachevaluierung, Barrierefreiheits-, Browser- und Gerätetests mit echten Nutzenden und Geräten, produktive Integrationen, Beta-Feedback und ausdrückliche Launch-Freigaben bleiben extern blockiert.
 
 ## Definition of Done für jeden Schritt
 
