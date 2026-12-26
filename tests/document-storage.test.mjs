@@ -34,10 +34,11 @@ test("speichert Original und ungekürzten Volltext im Fallback und löscht beide
 test("überschreibt einen vorhandenen Dokumentdatensatz anhand seiner ID", async () => {
   const id = `test-${crypto.randomUUID()}`;
   await saveDocument(id, new Blob(["alt"]), "alter Text");
-  await saveDocument(id, new Blob(["neu"]), "neuer Text");
+  await saveDocument(id, new Blob(["neu"]), "neuer Text", "local", "2026-01-02T03:04:05.000Z");
 
   const stored = await getDocument(id);
   assert.equal(stored?.text, "neuer Text");
+  assert.equal(stored?.updatedAt, "2026-01-02T03:04:05.000Z");
   assert.equal(await stored?.file.text(), "neu");
 
   await deleteDocument(id);

@@ -21,7 +21,7 @@ Der lokale JSON-Adapter ist ausdrücklich **kein Ersatz für die produktive Date
 
 ## Migrationsweg
 
-1. Metadaten als versionierte JSON-Datei exportieren; IndexedDB-Blobs und Volltexte gesondert behandeln.
+1. Für lokale Sicherungen steht ein versioniertes Vollbackup einschließlich IndexedDB-Blobs und Volltexten bereit; für eine Cloud-Migration bleiben Metadaten und Dokument-Blobs getrennt zu behandeln.
 2. Datenvertrag und Repository-Adapter testen.
 3. Produktivdatenbank, Objekt-Speicher und Authentifizierung einrichten.
 4. Export beim ersten Login validieren und dem Benutzerkonto zuordnen; Dokument-Blobs gesondert in den Objekt-Speicher migrieren.

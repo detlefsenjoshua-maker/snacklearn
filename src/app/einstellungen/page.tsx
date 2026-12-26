@@ -17,9 +17,8 @@ export default function EinstellungenPage() {
           Aktueller Speicherort
         </h2>
         Lernstände liegen im localStorage dieses Browsers; Originaldateien und
-        Volltexte liegen bei Verfügbarkeit in IndexedDB. Ein JSON-Export enthält
-        Metadaten und Textvorschauen, aber keine Originaldateien. Sichere daher
-        wichtige Dokumente zusätzlich, bevor du Browserdaten löschst.
+        Volltexte liegen bei Verfügbarkeit in IndexedDB. Das Vollbackup enthält
+        beides als unverschlüsselte JSON-Datei. Bewahre exportierte Dateien sicher auf.
       </section>
     </div>
   );

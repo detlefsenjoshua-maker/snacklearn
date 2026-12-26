@@ -138,3 +138,22 @@ export interface AppState extends ProfileData {
   activeProfileId?: string;
   profileData?: Record<string, ProfileData>;
 }
+
+export interface FullBackupDocument {
+  profileId: string;
+  documentId: string;
+  name: string;
+  type: string;
+  size: number;
+  dataBase64: string;
+  text: string;
+  updatedAt: string;
+}
+
+export interface FullBackupEnvelope {
+  format: "snacklearn-full-backup";
+  version: 2;
+  exportedAt: string;
+  state: AppState;
+  documents: FullBackupDocument[];
+}

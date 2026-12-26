@@ -37,7 +37,7 @@
 
 ## Export, Import und Cloud-Grenze
 
-Der versionierte JSON-Export und der Supabase-JSONB-Gesamtzustand enthalten **keine IndexedDB-Blobs und keine vollständigen Volltexte**, sondern nur Metadaten und Textvorschauen. Das ist in den Einstellungen sichtbar ausgewiesen. Beim Import werden vorhandene Dokumentdatensätze für das aktive und alle inaktiven Profile über ihre jeweilige Profil-ID und Datei-ID wieder verknüpft. Fehlen sie, wird die Datei als `localStorage`-Vorschau ohne verfügbares Original gekennzeichnet.
+Das versionierte **Vollbackup Version 2** enthält alle Profilmetadaten, Originaldateien als Base64 und vollständige Volltexte. Der Import validiert Dokumentvollständigkeit, Namespaces, Bytegrößen und Metadaten vor der Bestätigung. Ältere Metadaten-Backups Version 1 bleiben importierbar; dabei werden vorhandene Dokumentdatensätze über ihre Profil- und Datei-IDs wieder verknüpft und fehlende als `localStorage`-Vorschau ohne Original gekennzeichnet. Der Supabase-JSONB-Gesamtzustand bleibt dagegen ohne IndexedDB-Blobs und vollständige Volltexte. Details und Grenzen stehen in `docs/full-backup.md`.
 
 Ältere localStorage-Einträge ohne `textStorage` bleiben als Bestanddaten lesbar, werden aber nicht automatisch als vollständiger IndexedDB-Volltext ausgegeben. Für Originaldatei und vollen Text müssen sie erneut hochgeladen werden. Die geräteübergreifende Migration in einen serverseitigen Objekt-Speicher ist weiter offen.
 
@@ -47,6 +47,6 @@ OCR-Ergebnisse sind wie bei jeder automatischen Texterkennung fehleranfällig un
 
 - Virenprüfung und serverseitige Upload-Validierung.
 - Automatische Generierung von Lerneinheiten, Quizfragen und Wiederholungskarten aus dem Text.
-- Serverseitiger Objekt-Speicher, Cloud-Synchronisation und ein Vollbackup einschließlich Binärdateien.
+- Serverseitiger Objekt-Speicher und Cloud-Synchronisation.
 
 Dateien, die nicht verarbeitbare Formate haben, erhalten einen sichtbaren Fehlerstatus statt eines vorgetäuschten Erfolgs.

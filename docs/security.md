@@ -33,7 +33,7 @@ Die Header wurden zusätzlich über einen echten Loopback-Next.js-Server geprüf
 | Brute Force, Rate Limits und Missbrauch | Keine eigene produktive Rate-Limit-/Monitoring-Schicht | Provider-Limits, Login-Schutz, Missbrauchsfälle und Alerting konfigurieren und testen |
 | HTTPS/HSTS | Kein HSTS und kein Preload gesetzt | Nach Domain-/HTTPS-Entscheidung HSTS bewusst konfigurieren; `includeSubDomains` und Preload nicht ungeprüft aktivieren |
 | Gleichzeitige Tabs und Profilmutation | Keine transaktionale Cross-Tab-Sperre für Import, Upload und Profillöschung | Konkurrenzfälle testen und bei Bedarf Sperr-/Versionskonzept einführen |
-| Exporte und lokale Speicherung | JSON und IndexedDB können sensible Lernunterlagen enthalten | Nutzerhinweise, Lösch-/Exportprozesse und den Umgang mit heruntergeladenen Backups in Beta und Datenschutzprozess aufnehmen |
+| Exporte und lokale Speicherung | IndexedDB und unverschlüsselte Vollbackups enthalten sensible Originaldateien und Volltexte; Base64 ist keine Verschlüsselung | Nutzerhinweise, sichere Backup-Ablage, Lösch-/Exportprozesse und den Umgang mit heruntergeladenen Backups in Beta und Datenschutzprozess aufnehmen |
 | Betrieb | Kein produktives Logging, Alerting, Incident Response oder zentralen Backup-Nachweis | Betriebskonzept, Verantwortlichkeiten, Wiederherstellung und Incident-Prozess vor Launch festlegen |
 
 ## Freigabegrenze

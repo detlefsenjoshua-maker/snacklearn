@@ -2,25 +2,39 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { AlertCircle, CheckCircle2, Download, Upload } from "lucide-react";
-import { downloadAppState, restoreAppStateFile } from "@/lib/persistence";
+import {
+  downloadFullBackup,
+  readBackupKind,
+  restoreAppStateFile,
+} from "@/lib/persistence";
 import { useAppStore } from "@/lib/store";
 
 export function DataTransfer() {
   const inputRef = useRef<HTMLInputElement>(null);
   const replaceState = useAppStore((state) => state.replaceState);
-  const processing = useAppStore((state) => state.files.some((file) => file.status === "processing"));
+  const processing = useAppStore((state) =>
+    state.files.some((file) => file.status === "processing") ||
+    Object.values(state.profileData).some((data) =>
+      data.files.some((file) => file.status === "processing")
+    )
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const busy = importing || exporting || processing;
 
-  const handleExport = () => {
+  const handleExport = async () => {
+    setExporting(true);
+    setMessage(null);
+    setError(null);
     try {
-      downloadAppState(useAppStore.getState());
-      setError(null);
-      setMessage("Metadaten und Textvorschauen wurden exportiert. Originaldateien und Volltexte sind nicht enthalten.");
-    } catch {
-      setMessage(null);
-      setError("Der Export konnte nicht erstellt werden.");
+      await downloadFullBackup(useAppStore.getState());
+      setMessage("Vollbackup mit allen Profilen, Originaldateien und Volltexten wurde exportiert.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Der Export konnte nicht erstellt werden.");
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -34,16 +48,21 @@ export function DataTransfer() {
     setError(null);
 
     try {
-      const restored = await restoreAppStateFile(file);
+      const kind = await readBackupKind(file);
       const confirmed = window.confirm(
-        "Dadurch werden die aktuellen lokalen Daten aller Profile durch die importierten Metadaten ersetzt. Originaldateien und vollständige Volltexte sind nicht im JSON enthalten; vorhandene profilbezogene IndexedDB-Einträge werden wieder verknüpft. Fortfahren?"
+        kind === "full"
+          ? "Dadurch werden die aktuellen lokalen Daten aller Profile ersetzt und die Dokumente aus dem Vollbackup wiederhergestellt. Fortfahren?"
+          : "Dadurch werden die aktuellen lokalen Daten aller Profile durch die importierten Metadaten ersetzt. Dieses ältere Backup enthält keine Originaldateien oder vollständigen Volltexte. Fortfahren?"
       );
       if (confirmed) {
+        const restored = await restoreAppStateFile(file);
         replaceState(restored.state);
         setMessage(
-          restored.missingDocuments > 0
-            ? `Metadaten importiert. Bei ${restored.missingDocuments} Datei(en) fehlen Original und Volltext; nur die Vorschau ist verfügbar.`
-            : "Metadaten importiert und vorhandene Dokumentdaten wieder verknüpft."
+          restored.backupKind === "full"
+            ? `Vollbackup importiert: ${restored.restoredDocuments} Dokument(e) mit Original und Volltext wiederhergestellt.`
+            : restored.missingDocuments > 0
+              ? `Metadaten importiert. Bei ${restored.missingDocuments} Datei(en) fehlen Original und Volltext; nur die Vorschau ist verfügbar.`
+              : "Metadaten importiert und vorhandene Dokumentdaten wieder verknüpft."
         );
       }
     } catch (reason) {
@@ -62,24 +81,26 @@ export function DataTransfer() {
     <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <h2 className="text-lg font-semibold">Datensicherung und Migration</h2>
       <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-        Exportiere die Metadaten und Textvorschauen aller Profile. Originaldateien
-        und vollständige Volltexte aus IndexedDB sind nicht Bestandteil des
-        JSON-Backups. Der Import prüft die Datei, verknüpft vorhandene Dokumente
-        je Profil neu und kennzeichnet fehlende Dokumentdaten.
+        Das Vollbackup enthält alle Profile, Originaldateien und vollständigen
+        Volltexte. Ältere Metadaten-Backups bleiben importierbar, enthalten aber
+        nur Textvorschauen. Export und Import sind während der Dateiverarbeitung gesperrt.
+        Die JSON-Datei ist nicht verschlüsselt; bewahre sie sicher auf.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-3">
         <button
           type="button"
-          onClick={handleExport}
-          className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-500"
+          disabled={busy}
+          title={processing ? "Export nach Abschluss der Dateiverarbeitung möglich" : undefined}
+          onClick={() => void handleExport()}
+          className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-500 disabled:opacity-50"
         >
           <Download className="h-4 w-4" />
-          Daten exportieren
+          {exporting ? "Export läuft …" : "Vollbackup exportieren"}
         </button>
         <button
           type="button"
-          disabled={importing || processing}
+          disabled={busy}
           title={processing ? "Import nach Abschluss der Dateiverarbeitung möglich" : undefined}
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
@@ -91,7 +112,7 @@ export function DataTransfer() {
           ref={inputRef}
           type="file"
           accept=".json,application/json"
-          onChange={handleImport}
+          onChange={(event) => void handleImport(event)}
           className="hidden"
           aria-label="Snacklearn-Backup auswählen"
         />

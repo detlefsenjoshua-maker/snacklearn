@@ -1,6 +1,8 @@
 import type {
   AppState,
   CalendarEvent,
+  FullBackupDocument,
+  FullBackupEnvelope,
   LearningUnit,
   LearnerProfile,
   ProfileData,
@@ -307,4 +309,147 @@ export function parseAppState(input: string): AppState {
   }
 
   return decoded;
+}
+
+export const FULL_BACKUP_VERSION = 2;
+
+export function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+
+export function base64ToBytes(value: string): Uint8Array<ArrayBuffer> {
+  if (value.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) {
+    throw new Error("Ungültige Base64-Daten.");
+  }
+  const binary = atob(value);
+  const bytes = new Uint8Array(new ArrayBuffer(binary.length));
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes;
+}
+
+function isFullBackupDocument(value: unknown): value is FullBackupDocument {
+  if (
+    !isRecord(value) ||
+    !isString(value.profileId) ||
+    value.profileId.length === 0 ||
+    value.profileId.length > 200 ||
+    !isString(value.documentId) ||
+    value.documentId.length === 0 ||
+    value.documentId.length > 200 ||
+    !isString(value.name) ||
+    value.name.length === 0 ||
+    value.name.length > 255 ||
+    !isString(value.type) ||
+    value.type.length > 255 ||
+    !isNumber(value.size) ||
+    !Number.isInteger(value.size) ||
+    value.size < 0 ||
+    !isString(value.dataBase64) ||
+    !isString(value.text) ||
+    !isString(value.updatedAt) ||
+    Number.isNaN(Date.parse(value.updatedAt))
+  ) {
+    return false;
+  }
+  try {
+    return base64ToBytes(value.dataBase64).byteLength === value.size;
+  } catch {
+    return false;
+  }
+}
+
+function stateDocumentFiles(state: AppState): { profileId: string; file: UploadedFile }[] {
+  return [
+    ...state.files.map((file) => ({
+      profileId: state.activeProfileId ?? "local",
+      file,
+    })),
+    ...Object.entries(state.profileData ?? {}).flatMap(([profileId, data]) =>
+      data.files.map((file) => ({ profileId, file }))
+    ),
+  ];
+}
+
+function needsStoredDocument(file: UploadedFile): boolean {
+  return Boolean(
+    file.originalFileAvailable ||
+    file.textStorage === "indexeddb" ||
+    file.textStorage === "memory"
+  );
+}
+
+function documentKey(profileId: string, documentId: string): string {
+  return JSON.stringify([profileId, documentId]);
+}
+
+export function serializeFullBackup(
+  state: AppState,
+  documents: FullBackupDocument[]
+): string {
+  const envelope: FullBackupEnvelope = {
+    format: "snacklearn-full-backup",
+    version: FULL_BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    state,
+    documents,
+  };
+  return JSON.stringify(envelope);
+}
+
+export function parseFullBackup(input: string): FullBackupEnvelope {
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(input) as unknown;
+  } catch {
+    throw new Error("Die Datei enthält kein gültiges JSON.");
+  }
+  if (
+    !isRecord(decoded) ||
+    decoded.format !== "snacklearn-full-backup" ||
+    decoded.version !== FULL_BACKUP_VERSION ||
+    !isString(decoded.exportedAt) ||
+    !isAppState(decoded.state) ||
+    !Array.isArray(decoded.documents) ||
+    !decoded.documents.every(isFullBackupDocument)
+  ) {
+    throw new Error("Die Datei enthält kein gültiges Snacklearn-Vollbackup.");
+  }
+
+  const envelope = decoded as unknown as FullBackupEnvelope;
+  const expectedFiles = stateDocumentFiles(envelope.state).filter(({ file }) =>
+    needsStoredDocument(file)
+  );
+  const expectedKeys = expectedFiles.map(({ profileId, file }) =>
+    documentKey(profileId, file.id)
+  );
+  const actualKeys = envelope.documents.map((document) =>
+    documentKey(document.profileId, document.documentId)
+  );
+  const uniqueExpectedKeys = new Set(expectedKeys);
+  const uniqueActualKeys = new Set(actualKeys);
+  if (
+    uniqueExpectedKeys.size !== expectedKeys.length ||
+    uniqueActualKeys.size !== actualKeys.length ||
+    uniqueExpectedKeys.size !== uniqueActualKeys.size ||
+    expectedKeys.some((key) => !uniqueActualKeys.has(key))
+  ) {
+    throw new Error("Das Vollbackup ist unvollständig oder enthält doppelte beziehungsweise verwaiste Dokumente.");
+  }
+  const expectedByKey = new Map(
+    expectedFiles.map(({ profileId, file }) => [documentKey(profileId, file.id), file])
+  );
+  for (const document of envelope.documents) {
+    const file = expectedByKey.get(documentKey(document.profileId, document.documentId));
+    if (!file || file.name !== document.name || file.size !== document.size) {
+      throw new Error("Die Dateimetadaten und Dokumentdaten im Vollbackup stimmen nicht überein.");
+    }
+  }
+  return envelope;
 }

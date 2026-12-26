@@ -63,7 +63,8 @@ export async function saveDocument(
   id: string,
   file: Blob,
   text: string,
-  profileId = "local"
+  profileId = "local",
+  updatedAt?: string
 ): Promise<DocumentStorageKind> {
   const key = documentStorageKey(id, profileId);
   const record: StoredDocument = {
@@ -72,7 +73,7 @@ export async function saveDocument(
     profileId,
     file,
     text,
-    updatedAt: new Date().toISOString(),
+    updatedAt: updatedAt ?? new Date().toISOString(),
   };
 
   if (typeof indexedDB === "undefined") {

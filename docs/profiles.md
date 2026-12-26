@@ -15,9 +15,9 @@ Originaldateien und Volltexte verwenden profilbezogene IndexedDB-Schlüssel. Fü
 - Upload, Volltextanzeige, Original-Download und Löschen verwenden die Profil-ID des aktiven Profils.
 - Der JSON-Import prüft Dokumente für das aktive Profil und jeden inaktiven Profilstand mit dem jeweiligen Namespace. Neue Profilstände müssen außerdem eindeutige Profil-IDs, ein vorhandenes aktives Profil und genau die zugehörigen inaktiven Snapshots enthalten; inkonsistente Beziehungen werden abgelehnt.
 - Das Löschen eines inaktiven Profils löscht auch dessen gespeicherte Originaldateien und Volltexte.
-- JSON-Exporte enthalten weiterhin keine Originaldateien oder vollständigen IndexedDB-Volltexte, sondern Metadaten und höchstens die gespeicherte Textvorschau.
+- Vollbackups Version 2 enthalten Originaldateien und vollständige Volltexte für aktive und inaktive Profile. Ältere Metadaten-Exporte Version 1 enthalten weiterhin nur Metadaten und Textvorschauen. Details stehen in `docs/full-backup.md`.
 
-Während eine Datei im aktiven Profil verarbeitet wird, sind Profilwechsel, das Anlegen oder Löschen von Profilen und der Backup-Import gesperrt. Asynchrone Upload-Ergebnisse prüfen zusätzlich Profil-ID und Dateizuordnung, bevor sie gespeichert werden.
+Während eine Datei verarbeitet wird, sind Profilwechsel, das Anlegen oder Löschen von Profilen sowie Backup-Export und -Import gesperrt. Asynchrone Upload-Ergebnisse prüfen zusätzlich Profil-ID und Dateizuordnung, bevor sie gespeichert werden.
 
 ## Grenzen
 
@@ -32,4 +32,4 @@ Echte Zahlungen, Abos und Enterprise-Verträge sind nicht Bestandteil dieses Sch
 - Temporärer `tsx`-Integrationstest am echten Store: Legacy-Standardprofil, getrennte Sitzungen/Dateien/Ziele, Persistenz, Upload-Sperre, Schutz des aktiven Profils und Dokumentlöschung erfolgreich.
 - Temporärer `tsx`-Importtest: aktive und inaktive Dokument-Namespaces werden getrennt wieder verknüpft; ein fehlendes Kinddokument verändert nicht das lokale Dokument.
 - Loopback-Smoke-Test: `/` und `/einstellungen` mit HTTP 200; Profilauswahl und Profilverwaltung im gerenderten HTML nachgewiesen.
-- Keine Prüfung mit echten Browserprofilen, Screenreadern oder einem produktiven Supabase-Projekt durchgeführt.
+- Keine Prüfung mit eigenen Nutzerdateien, Screenreadern oder einem produktiven Supabase-Projekt. Synthetische Chromium-Profil- und Backup-Tests sind in `docs/full-backup.md` dokumentiert.
