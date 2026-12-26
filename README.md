@@ -1,6 +1,6 @@
 # ⚡ Snacklearn
 
-KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Minuten) mit Active Recall und Spaced Repetition. Gebaut mit Next.js, TypeScript und Tailwind CSS. Als PWA installierbar (Android).
+Lernplattform für **BWL** – eigene Inhalte manuell in kurzen Häppchen (5/10 Minuten) mit Active Recall und Spaced Repetition lernen. Gebaut mit Next.js, TypeScript und Tailwind CSS. Als PWA installierbar (Android).
 
 ## Features
 
@@ -8,7 +8,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
 - **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen profilbezogen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit Denkfehler-Feedback und Fehlerauswertung (**Active Recall**), Karteikarten nach **SM-2** sowie **Snack Hop** mit Countdown und XP
-- **Manuelle Lerneinheiten** – eigene Inhalte werden ohne KI übernommen; der deterministische Kurs-Provider bleibt ausschließlich eine Testgrundlage
+- **Manuelle Lerneinheiten** – eigene Inhalte und optional eine Quizfrage pro Einheit werden ohne KI übernommen; der deterministische Kurs-Provider bleibt ausschließlich eine Testgrundlage
 - **Lernmedien** – beschriftete lokale SVG-Lernschemata und opt-in Browser-Vorlesestimme mit Pause, Stopp und Temposteuerung
 - **Kalender** – Klausuren und Abgaben sowie ein prüfbarer Klausur-Lernplan mit Tageskapazität, Wiederholungen und Restwarnungen
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen

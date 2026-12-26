@@ -5,7 +5,8 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 ## Aktuelle Roadmap: persönlicher Einzelplatz und optionale Freundesrunde
 
 - [x] **1. Persönliche Oberfläche entrümpeln** – Tarifanzeige ausgeblendet und Upload-/Lerntexte auf manuellen Workflow ohne KI umgestellt; 63 Tests, Typecheck, Lint, Build und Loopback-/Chunk-Smoke erfolgreich.
-- [ ] **2. Kernworkflow mit eigenen Unterlagen prüfen** – Upload, Lernen, Quiz, Wiederholung, Snack Hop, Kalender und PDF-Export im echten Browser testen und Fehler beheben.
+- [ ] **2a. Automatisierten Kernworkflow im Browser prüfen** – manuelle Einheiten und Quizfragen, Upload, Snack Hop, Wiederholung, Kalender, PDF-Export und Persistenz mit synthetischen Daten testen.
+- [ ] **2b. Kernworkflow mit eigenen Unterlagen prüfen** – den bestandenen synthetischen Browserlauf mit eigenen PDF-, PPTX-, Text- oder Bilddateien wiederholen und fachliche Auffälligkeiten beheben.
 - [ ] **3. Vollständige Sicherung und Wiederherstellung** – Originaldokumente und Volltexte zusätzlich zu Metadaten und Vorschauen sichern und wiederherstellen.
 - [ ] **4. Datenverlustrisiken beheben** – mehrere Tabs, Import, Profillöschung und Offline-Nutzung prüfen.
 - [ ] **5. Eigene Geräte und PWA testen** – Installation, Offline-Start, Audio, Tastatur und Darstellung.

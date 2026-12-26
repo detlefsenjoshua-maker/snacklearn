@@ -2,15 +2,15 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **63 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **68 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
 - Dokumentvalidierung, Text-/PPTX-Verarbeitung und profilbezogene Dokumentenspeicher
-- Kursvertrag, deterministischer Fake-Provider und atomare Materialisierung
-- Lernfortschritt, aktive Zeit, Snack Hop, Klausurplanung und Lernmedien
+- Kursvertrag, deterministischer Fake-Provider, atomare Materialisierung und validierte manuelle Quizfragen
+- Lernfortschritt, aktive Zeit, sekündlich aktualisierte Fälligkeit, Snack Hop, Klausurplanung und Lernmedien
 - Tarif-Features, Verfügbarkeit und Limits
 - Manifest, Service-Worker-Verhalten, App-Shell und statische Barrierefreiheitsverträge
-- Security-Header sowie statische Profil-, Upload- und Tarif-UI-Verträge
+- Security-Header sowie statische Profil-, Upload- und manuelle Workflow-Verträge
 
 Die Profil-/UI-Vertragstests lesen Quelltexte und prüfen definierte Release-Eigenschaften. Sie ersetzen keine Browser-Interaktionstests. Die mit `MODULE_TYPELESS_PACKAGE_JSON` ausgegebenen Node-Hinweise sind Warnungen und lassen die Tests nicht fehlschlagen.
 
@@ -29,6 +29,19 @@ Beim aktuellen Stand waren alle diese Prüfungen erfolgreich; `npm audit` meldet
 
 Zusätzlich wurden während der Entwicklung temporäre, nicht versionierte `tsx`-Integrationsskripte gegen den echten Zustand-Store und den JSON-Import ausgeführt. Sie bestätigten Profilwechsel, getrennte Lernstände und Dokumente, Upload-Sperren, Löschung sowie die Wiederverknüpfung aktiver und inaktiver Namespaces. Diese Skripte sind nicht Teil von `npm run test`.
 
+## Echter Chromium-E2E-Lauf
+
+Ein temporär unter `/tmp` installiertes Playwright mit Chromium führte einen produktiven Build auf `127.0.0.1:3165` mit synthetischen Daten aus. Erfolgreich waren:
+
+- Ablehnung einer unvollständigen manuellen Quizfrage und anschließendes Anlegen von Einheit, Frage und Karte
+- Dauerwechsel, Break-even-Diagramm und PDF-Download
+- Snack Hop mit Quiz und Wiederholung, Kartenbewertung und Quizabschluss
+- TXT-Upload, Volltextanzeige und inhaltsgleicher Original-Download
+- Klausur anlegen, Lernplan vorschlagen und speichern
+- Einheit abschließen, Persistenz nach Reload und Tastatursteuerung der Lern-Tabs
+
+Der Lauf meldete keine `pageerror`- oder Konsolenfehler. Er deckte zwei echte Fehler auf, die anschließend behoben wurden: manuelle Quizfragen fehlten vollständig, und `useNow` ließ frisch fällige Karten bis zum Reload unsichtbar. Außerdem wurde das von Chromium beanstandete `browsing-topics`-Permission entfernt. Es wurden keine eigenen Nutzerunterlagen, weitere Browser-Engines, hörbare Audioausgabe oder physische Geräte getestet.
+
 ## HTTP-Smoke-Tests
 
 Der Produktionsbuild wurde ausschließlich auf Loopback (Ports 3162 und 3163) gestartet, beispielsweise:
@@ -41,7 +54,7 @@ Geprüft wurden `/`, `/lernen`, `/faecher`, `/kalender`, `/upload`, `/einstellun
 
 ## Nicht durch diese Tests abgedeckt
 
-- echte Browser-Interaktionen, hörbare Sprachausgabe und Screenreader
+- eigene Unterlagen, weitere Browser-Engines, hörbare Sprachausgabe und Screenreader
 - vollständiger WCAG-Audit und Tastaturtest mit echten Nutzenden
 - Offline-Installation und Visibility-Verhalten auf realen Android-/iOS-Geräten
 - produktives Supabase, echte KI-Anbieter, Zahlungen und Enterprise-SSO

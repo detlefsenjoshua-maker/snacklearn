@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAppStore } from "@/lib/store";
 import type { UnitDiagramKind, UnitDuration } from "@/lib/types";
 import { unitDiagramKinds, unitDiagramLabels } from "@/lib/learning-media";
+import { buildManualCourseDraft } from "@/lib/manual-course";
 import { Plus, X } from "lucide-react";
 
 export function AddUnitForm() {
@@ -15,38 +16,45 @@ export function AddUnitForm() {
   const [content, setContent] = useState("");
   const [duration, setDuration] = useState<UnitDuration>(preferredUnitDuration);
   const [diagram, setDiagram] = useState<UnitDiagramKind | "">("");
+  const [question, setQuestion] = useState("");
+  const [correctAnswer, setCorrectAnswer] = useState("");
+  const [wrongAnswersText, setWrongAnswersText] = useState("");
+  const [explanation, setExplanation] = useState("");
+  const [misconception, setMisconception] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !subjectId) return;
 
-    const normalizedTitle = title.trim();
-    const normalizedDescription = description.trim();
-    const normalizedContent = content.trim();
-    addGeneratedCourse(subjectId, duration, {
-      units: [
-        {
-          key: "manual-unit",
-          title: normalizedTitle,
-          description: normalizedDescription,
-          content: normalizedContent || normalizedDescription || normalizedTitle,
-          diagram: diagram || undefined,
-        },
-      ],
-      questions: [],
-      reviewCards: [
-        {
-          unitKey: "manual-unit",
-          front: normalizedTitle,
-          back: normalizedDescription || normalizedContent.slice(0, 200) || normalizedTitle,
-        },
-      ],
-    });
+    setFormError(null);
+    try {
+      const draft = buildManualCourseDraft({
+        title,
+        description,
+        content,
+        diagram: diagram || undefined,
+        question,
+        correctAnswer,
+        wrongAnswersText,
+        explanation,
+        misconception,
+      });
+      addGeneratedCourse(subjectId, duration, draft);
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Die Lerneinheit konnte nicht angelegt werden.");
+      return;
+    }
 
     setTitle("");
     setDescription("");
     setContent("");
     setDiagram("");
+    setQuestion("");
+    setCorrectAnswer("");
+    setWrongAnswersText("");
+    setExplanation("");
+    setMisconception("");
     setSubjectId("");
     setOpen(false);
   };
@@ -197,6 +205,71 @@ export function AddUnitForm() {
             className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
           />
         </div>
+
+        <fieldset className="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+          <legend className="px-1 text-sm font-medium">Optional: eine Quizfrage</legend>
+          <p className="text-xs text-zinc-500">
+            Für das Quiz und Snack Hop kannst du direkt eine Frage mit genau drei falschen Antworten anlegen.
+          </p>
+          <div>
+            <label htmlFor="unit-question" className="mb-1 block text-sm text-zinc-500">Frage</label>
+            <textarea
+              id="unit-question"
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              rows={2}
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            />
+          </div>
+          <div>
+            <label htmlFor="unit-correct-answer" className="mb-1 block text-sm text-zinc-500">
+              Richtige Antwort
+            </label>
+            <input
+              id="unit-correct-answer"
+              value={correctAnswer}
+              onChange={(event) => setCorrectAnswer(event.target.value)}
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            />
+          </div>
+          <div>
+            <label htmlFor="unit-wrong-answers" className="mb-1 block text-sm text-zinc-500">
+              Drei falsche Antworten (eine pro Zeile)
+            </label>
+            <textarea
+              id="unit-wrong-answers"
+              value={wrongAnswersText}
+              onChange={(event) => setWrongAnswersText(event.target.value)}
+              rows={3}
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            />
+          </div>
+          <div>
+            <label htmlFor="unit-explanation" className="mb-1 block text-sm text-zinc-500">
+              Erklärung
+            </label>
+            <textarea
+              id="unit-explanation"
+              value={explanation}
+              onChange={(event) => setExplanation(event.target.value)}
+              rows={2}
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            />
+          </div>
+          <div>
+            <label htmlFor="unit-misconception" className="mb-1 block text-sm text-zinc-500">
+              Typischer Denkfehler (optional)
+            </label>
+            <input
+              id="unit-misconception"
+              value={misconception}
+              onChange={(event) => setMisconception(event.target.value)}
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            />
+          </div>
+        </fieldset>
+
+        {formError && <p role="alert" className="text-sm text-rose-600">{formError}</p>}
 
         <button
           type="submit"

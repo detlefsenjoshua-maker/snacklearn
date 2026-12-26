@@ -18,6 +18,7 @@ test("setzt grundlegende Browser-Schutzheader für alle Routen", async () => {
   for (const feature of ["camera=()", "microphone=()", "geolocation=()", "payment=()", "usb=()"]) {
     assert.ok(permissions.includes(feature), feature);
   }
+  assert.ok(!permissions.includes("browsing-topics"));
 });
 
 test("verhindert Caching des benutzerbezogenen State-Endpunkts", async () => {

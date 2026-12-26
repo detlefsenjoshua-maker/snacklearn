@@ -12,7 +12,7 @@ Lokale Lernprofile sind **keine Sicherheitsgrenze gegen andere Personen mit Zugr
 
 | Bereich | Umgesetzter Stand |
 | --- | --- |
-| Browser-Header | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` und eine Permissions-Policy ohne Kamera, Mikrofon, Geolocation, Payment, USB und Browsing Topics |
+| Browser-Header | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` und eine Permissions-Policy ohne Kamera, Mikrofon, Geolocation, Payment und USB |
 | State-API | Authentifizierungsprüfung, validierter State-Codec, 1.000.000-Byte-Ablehnungsgrenze und `Cache-Control: no-store, max-age=0`; ohne Konfiguration HTTP 503 |
 | Service Worker | Expliziter Bypass für `/api/*`, keine undifferenzierte Antwort-Zwischenspeicherung, aktuelle Service-Worker-Updates durch `no-cache/no-store` und eine eigene CSP mit ausschließlich Same-Origin-Skripten und -Verbindungen |
 | Imports | Versionierung und strukturelle Validierung; neue Profilstände benötigen eindeutige IDs, ein vorhandenes aktives Profil und genau die zugehörigen inaktiven Snapshots |
