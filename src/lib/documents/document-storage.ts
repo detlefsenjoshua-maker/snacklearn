@@ -8,9 +8,15 @@ export const DOCUMENT_PREVIEW_CHARACTERS = 5000;
 
 export interface StoredDocument {
   id: string;
+  documentId?: string;
+  profileId?: string;
   file: Blob;
   text: string;
   updatedAt: string;
+}
+
+export function documentStorageKey(id: string, profileId = "local"): string {
+  return profileId === "local" ? id : `${profileId}:${id}`;
 }
 
 const memoryDocuments = new Map<string, StoredDocument>();
@@ -56,17 +62,21 @@ async function runRequest<T>(
 export async function saveDocument(
   id: string,
   file: Blob,
-  text: string
+  text: string,
+  profileId = "local"
 ): Promise<DocumentStorageKind> {
+  const key = documentStorageKey(id, profileId);
   const record: StoredDocument = {
-    id,
+    id: key,
+    documentId: id,
+    profileId,
     file,
     text,
     updatedAt: new Date().toISOString(),
   };
 
   if (typeof indexedDB === "undefined") {
-    memoryDocuments.set(id, record);
+    memoryDocuments.set(key, record);
     return "memory";
   }
 
@@ -74,21 +84,29 @@ export async function saveDocument(
   return "indexeddb";
 }
 
-export async function getDocument(id: string): Promise<StoredDocument | null> {
+export async function getDocument(
+  id: string,
+  profileId = "local"
+): Promise<StoredDocument | null> {
+  const key = documentStorageKey(id, profileId);
   if (typeof indexedDB === "undefined") {
-    return memoryDocuments.get(id) ?? null;
+    return memoryDocuments.get(key) ?? null;
   }
-  const record = await runRequest("readonly", (store) => store.get(id));
+  const record = await runRequest("readonly", (store) => store.get(key));
   return (record as StoredDocument | undefined) ?? null;
 }
 
-export async function getDocumentText(id: string): Promise<string | null> {
-  const record = await getDocument(id);
+export async function getDocumentText(
+  id: string,
+  profileId = "local"
+): Promise<string | null> {
+  const record = await getDocument(id, profileId);
   return record?.text ?? null;
 }
 
-export async function deleteDocument(id: string): Promise<void> {
-  memoryDocuments.delete(id);
+export async function deleteDocument(id: string, profileId = "local"): Promise<void> {
+  const key = documentStorageKey(id, profileId);
+  memoryDocuments.delete(key);
   if (typeof indexedDB === "undefined") return;
-  await runRequest("readwrite", (store) => store.delete(id));
+  await runRequest("readwrite", (store) => store.delete(key));
 }

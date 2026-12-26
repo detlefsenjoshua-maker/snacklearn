@@ -110,7 +110,17 @@ export interface UploadedFile {
   errorMessage?: string;
 }
 
-export interface AppState {
+export type LearnerProfileKind = "adult" | "child";
+
+export interface LearnerProfile {
+  id: string;
+  name: string;
+  kind: LearnerProfileKind;
+  color: SubjectColor;
+  createdAt: string;
+}
+
+export interface ProfileData {
   subjects: Subject[];
   units: LearningUnit[];
   questions: QuizQuestion[];
@@ -121,4 +131,10 @@ export interface AppState {
   files: UploadedFile[];
   dailyGoalMinutes: number;
   preferredUnitDuration: UnitDuration;
+}
+
+export interface AppState extends ProfileData {
+  profiles?: LearnerProfile[];
+  activeProfileId?: string;
+  profileData?: Record<string, ProfileData>;
 }

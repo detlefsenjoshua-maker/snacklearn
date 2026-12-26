@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AuthControls } from "@/components/auth/AuthControls";
+import { ProfileSwitcher } from "@/components/profiles/ProfileSwitcher";
 import {
   BookOpen,
   CalendarDays,
@@ -56,7 +57,10 @@ export function Navbar() {
             );
           })}
         </nav>
-        <AuthControls />
+        <div className="flex shrink-0 items-center gap-2">
+          <ProfileSwitcher />
+          <AuthControls />
+        </div>
       </div>
     </header>
   );

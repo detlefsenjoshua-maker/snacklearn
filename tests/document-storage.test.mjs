@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DOCUMENT_PREVIEW_CHARACTERS,
+  documentStorageKey,
   deleteDocument,
   getDocument,
   getDocumentText,
@@ -40,4 +41,23 @@ test("überschreibt einen vorhandenen Dokumentdatensatz anhand seiner ID", async
   assert.equal(await stored?.file.text(), "neu");
 
   await deleteDocument(id);
+});
+
+test("trennt Dokumente mit gleicher Datei-ID nach Profil und erhält Legacy-Schlüssel", async () => {
+  const id = `test-${crypto.randomUUID()}`;
+  assert.equal(documentStorageKey(id), id);
+  assert.equal(documentStorageKey(id, "local"), id);
+  assert.equal(documentStorageKey(id, "kind-1"), `kind-1:${id}`);
+
+  await saveDocument(id, new Blob(["lokal"]), "Lokaler Text", "local");
+  await saveDocument(id, new Blob(["kind"]), "Kindtext", "kind-1");
+  assert.equal(await getDocumentText(id, "local"), "Lokaler Text");
+  assert.equal(await getDocumentText(id, "kind-1"), "Kindtext");
+  assert.equal(await getDocumentText(id, "kind-2"), null);
+  assert.equal((await getDocument(id, "kind-1"))?.documentId, id);
+
+  await deleteDocument(id, "kind-1");
+  assert.equal(await getDocumentText(id, "kind-1"), null);
+  assert.equal(await getDocumentText(id, "local"), "Lokaler Text");
+  await deleteDocument(id, "local");
 });

@@ -2,6 +2,8 @@ import type {
   AppState,
   CalendarEvent,
   LearningUnit,
+  LearnerProfile,
+  ProfileData,
   QuizAttempt,
   QuizQuestion,
   ReviewCard,
@@ -201,7 +203,21 @@ function isUploadedFile(value: unknown): value is UploadedFile {
   );
 }
 
-export function isAppState(value: unknown): value is AppState {
+function isLearnerProfile(value: unknown): value is LearnerProfile {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    value.id.length > 0 &&
+    isString(value.name) &&
+    value.name.trim().length > 0 &&
+    (value.kind === "adult" || value.kind === "child") &&
+    isString(value.color) &&
+    subjectColors.includes(value.color as SubjectColor) &&
+    isString(value.createdAt)
+  );
+}
+
+export function isProfileData(value: unknown): value is ProfileData {
   return (
     isRecord(value) &&
     Array.isArray(value.subjects) &&
@@ -223,6 +239,18 @@ export function isAppState(value: unknown): value is AppState {
     isNumber(value.dailyGoalMinutes) &&
     value.dailyGoalMinutes > 0 &&
     isDuration(value.preferredUnitDuration)
+  );
+}
+
+export function isAppState(value: unknown): value is AppState {
+  return (
+    isRecord(value) &&
+    isProfileData(value) &&
+    (value.profiles === undefined ||
+      (Array.isArray(value.profiles) && value.profiles.every(isLearnerProfile))) &&
+    isOptionalString(value.activeProfileId) &&
+    (value.profileData === undefined ||
+      (isRecord(value.profileData) && Object.values(value.profileData).every(isProfileData)))
   );
 }
 

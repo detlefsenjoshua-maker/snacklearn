@@ -28,7 +28,7 @@
 
 ## Schritt 5d – dauerhafte lokale Dokumentenablage
 
-- Originaldatei und ungekürzter extrahierter Text werden in der IndexedDB-Datenbank `snacklearn-documents` im Object Store `documents` gespeichert. Das Speichern wird erst nach dem Transaktions-Commit als erfolgreich gemeldet.
+- Originaldatei und ungekürzter extrahierter Text werden in der IndexedDB-Datenbank `snacklearn-documents` im Object Store `documents` gespeichert. Das Speichern wird erst nach dem Transaktions-Commit als erfolgreich gemeldet. Seit Schritt 10a sind die Schlüssel profilbezogen: `local` behält den bisherigen rohen Datei-Schlüssel, andere Profile verwenden `<profil-id>:<datei-id>`. Details stehen in `docs/profiles.md`.
 - Zustand/localStorage enthält nur noch die Dateimetadaten und eine Vorschau von höchstens 5.000 Zeichen. `textTruncated` kennzeichnet bei neuen Uploads diese gekürzte Vorschau, nicht einen Verlust im Dokumentenspeicher.
 - `textStorage` unterscheidet `indexeddb`, `memory` und `localStorage`; `originalFileAvailable` kennzeichnet verfügbare Originaldateien. Volltext und Original können aus der Dateiliste geladen werden, der Volltext zusätzlich als TXT exportiert werden.
 - Das Entfernen einer Datei löscht auch ihren Dokumentdatensatz. Wird eine Datei während der Verarbeitung entfernt, wird ein möglicherweise bereits gespeicherter Datensatz wieder gelöscht.
@@ -37,7 +37,7 @@
 
 ## Export, Import und Cloud-Grenze
 
-Der versionierte JSON-Export und der Supabase-JSONB-Gesamtzustand enthalten **keine IndexedDB-Blobs und keine Volltexte**, sondern nur Metadaten und Textvorschauen. Das ist in den Einstellungen sichtbar ausgewiesen. Beim Import werden vorhandene Dokumentdatensätze über ihre IDs wieder verknüpft. Fehlen sie, wird die Datei als `localStorage`-Vorschau ohne verfügbares Original gekennzeichnet.
+Der versionierte JSON-Export und der Supabase-JSONB-Gesamtzustand enthalten **keine IndexedDB-Blobs und keine vollständigen Volltexte**, sondern nur Metadaten und Textvorschauen. Das ist in den Einstellungen sichtbar ausgewiesen. Beim Import werden vorhandene Dokumentdatensätze für das aktive und alle inaktiven Profile über ihre jeweilige Profil-ID und Datei-ID wieder verknüpft. Fehlen sie, wird die Datei als `localStorage`-Vorschau ohne verfügbares Original gekennzeichnet.
 
 Ältere localStorage-Einträge ohne `textStorage` bleiben als Bestanddaten lesbar, werden aber nicht automatisch als vollständiger IndexedDB-Volltext ausgegeben. Für Originaldatei und vollen Text müssen sie erneut hochgeladen werden. Die geräteübergreifende Migration in einen serverseitigen Objekt-Speicher ist weiter offen.
 

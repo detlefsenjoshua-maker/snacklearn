@@ -21,6 +21,7 @@ const TEXT_VIEW_CHARACTERS = 50_000;
 
 interface UploadedFileItemProps {
   file: UploadedFile;
+  profileId: string;
   subject?: Subject;
   onRemove: (id: string) => Promise<void>;
 }
@@ -54,7 +55,7 @@ function downloadBlob(blob: Blob, name: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function UploadedFileItem({ file, subject, onRemove }: UploadedFileItemProps) {
+export function UploadedFileItem({ file, profileId, subject, onRemove }: UploadedFileItemProps) {
   const [textOpen, setTextOpen] = useState(false);
   const [fullText, setFullText] = useState<string | null>(null);
   const [textLoading, setTextLoading] = useState(false);
@@ -75,7 +76,7 @@ export function UploadedFileItem({ file, subject, onRemove }: UploadedFileItemPr
 
     setTextLoading(true);
     try {
-      const text = await getDocumentText(file.id);
+      const text = await getDocumentText(file.id, profileId);
       if (text === null) {
         throw new Error("Der Volltext wurde nicht gefunden. Bitte lade die Datei erneut hoch.");
       }
@@ -90,7 +91,7 @@ export function UploadedFileItem({ file, subject, onRemove }: UploadedFileItemPr
   const downloadOriginal = async () => {
     setStorageError(null);
     try {
-      const stored = await getDocument(file.id);
+      const stored = await getDocument(file.id, profileId);
       if (!stored) {
         throw new Error("Die Originaldatei wurde nicht gefunden. Bitte lade sie erneut hoch.");
       }

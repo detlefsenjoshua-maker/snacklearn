@@ -6,7 +6,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 
 - **Dashboard** – Tagesziel mit tatsächlich gemessener aktiver Lernzeit, Wochenübersicht, adaptivem Fachfortschritt, fälligen Wiederholungen und Terminen
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
-- **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen in IndexedDB
+- **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen profilbezogen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit Denkfehler-Feedback und Fehlerauswertung (**Active Recall**), Karteikarten nach **SM-2** sowie **Snack Hop** mit Countdown und XP
 - **Kurs-Provider-Vertrag** – validierte Kursdaten, 5-/10-Minuten-Vorgabe und deterministischer Fake-Provider für Tests; echte KI-Anbindung weiterhin offen
 - **Lernmedien** – beschriftete lokale SVG-Lernschemata und opt-in Browser-Vorlesestimme mit Pause, Stopp und Temposteuerung
@@ -14,6 +14,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
 - **PWA** – Offline-App-Shell ohne API-Daten-Caching, Offline-Anzeige und Browser-Installation auf Android; signiertes Store-Release weiterhin offen
 - **Datensicherung** – versionierter JSON-Export und validierter Import unter `/einstellungen`; zunächst für Metadaten und Textvorschauen, nicht für IndexedDB-Blobs/Volltexte
+- **Lernprofile** – lokale Erwachsenen- und Kinderprofile mit getrennten Lernständen, Zielen und Dokumenten-Namespaces; keine Zugriffskontrolle oder Kindersicherung
 - **Auth-Vorbereitung** – `/login`, Login-/Logout-Controls und geschützte `/api/state`-Route; ohne Supabase-Konfiguration bleibt die Cloud-Anbindung deaktiviert
 
 ## Entwicklung
@@ -54,6 +55,7 @@ src/
 │   ├── layout/          # Navigation
 │   ├── lernen/          # Einheiten, Quiz, Karteikarten
 │   ├── pwa/             # Service-Worker-Registrierung
+│   ├── profiles/        # Profilwechsel und Profilverwaltung
 │   ├── settings/        # JSON-Export und -Import
 │   └── upload/          # Drag & Drop Zone
 └── lib/
@@ -70,7 +72,7 @@ src/
 
 ## Roadmap und Backend
 
-Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md). Lokale Lernmedien sind in [`docs/learning-media.md`](docs/learning-media.md), Quiz und Snack Hop in [`docs/learning-sessions.md`](docs/learning-sessions.md), Lerntracking in [`docs/learning-tracking.md`](docs/learning-tracking.md) und Klausurplanung in [`docs/exam-plan.md`](docs/exam-plan.md) beschrieben. Barrierefreiheit/PWA stehen in [`docs/pwa-accessibility.md`](docs/pwa-accessibility.md), der offene Android-Release in [`docs/android-release.md`](docs/android-release.md).
+Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md). Lokale Lernmedien sind in [`docs/learning-media.md`](docs/learning-media.md), Quiz und Snack Hop in [`docs/learning-sessions.md`](docs/learning-sessions.md), Lerntracking in [`docs/learning-tracking.md`](docs/learning-tracking.md) und Klausurplanung in [`docs/exam-plan.md`](docs/exam-plan.md) beschrieben. Barrierefreiheit/PWA stehen in [`docs/pwa-accessibility.md`](docs/pwa-accessibility.md), lokale Profile in [`docs/profiles.md`](docs/profiles.md), der offene Android-Release in [`docs/android-release.md`](docs/android-release.md).
 
 ## Hinweis
 

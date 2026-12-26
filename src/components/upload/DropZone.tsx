@@ -34,7 +34,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function DropZone() {
-  const { subjects, files, addFile, updateFileResult, removeFile } = useAppStore();
+  const { subjects, files, activeProfileId, addFile, updateFileResult, removeFile } = useAppStore();
   const [subjectId, setSubjectId] = useState("");
   const [removeError, setRemoveError] = useState<string | null>(null);
 
@@ -60,6 +60,7 @@ export function DropZone() {
       }
 
       for (const file of acceptedFiles) {
+        const profileId = activeProfileId;
         let kind: DocumentKind;
         try {
           kind = validateDocumentFile(file);
@@ -87,10 +88,20 @@ export function DropZone() {
 
         void processDocumentFile(file, kind)
           .then(async (result) => {
-            if (!useAppStore.getState().files.some((item) => item.id === id)) return;
-            const textStorage = await saveDocument(id, file, result.extractedText);
-            if (!useAppStore.getState().files.some((item) => item.id === id)) {
-              await deleteDocument(id);
+            const current = useAppStore.getState();
+            if (
+              current.activeProfileId !== profileId ||
+              !current.files.some((item) => item.id === id)
+            ) {
+              return;
+            }
+            const textStorage = await saveDocument(id, file, result.extractedText, profileId);
+            const afterSave = useAppStore.getState();
+            if (
+              afterSave.activeProfileId !== profileId ||
+              !afterSave.files.some((item) => item.id === id)
+            ) {
+              await deleteDocument(id, profileId);
               return;
             }
             updateFileResult(id, {
@@ -103,24 +114,30 @@ export function DropZone() {
             });
           })
           .catch((error: unknown) => {
-            updateFileResult(id, { status: "error", errorMessage: errorMessage(error) });
+            const current = useAppStore.getState();
+            if (
+              current.activeProfileId === profileId &&
+              current.files.some((item) => item.id === id)
+            ) {
+              updateFileResult(id, { status: "error", errorMessage: errorMessage(error) });
+            }
           });
       }
     },
-    [addFile, subjectId, updateFileResult]
+    [activeProfileId, addFile, subjectId, updateFileResult]
   );
 
   const handleRemove = useCallback(
     async (id: string) => {
       setRemoveError(null);
       try {
-        await deleteDocument(id);
+        await deleteDocument(id, activeProfileId);
         removeFile(id);
       } catch (error) {
         setRemoveError(errorMessage(error));
       }
     },
-    [removeFile]
+    [activeProfileId, removeFile]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -193,6 +210,7 @@ export function DropZone() {
               <UploadedFileItem
                 key={file.id}
                 file={file}
+                profileId={activeProfileId}
                 subject={subjects.find((item) => item.id === file.subjectId)}
                 onRemove={handleRemove}
               />

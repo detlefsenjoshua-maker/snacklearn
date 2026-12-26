@@ -23,17 +23,16 @@ export async function readAppStateFile(file: File): Promise<AppState> {
   return parseAppState(await file.text());
 }
 
-export async function restoreAppStateFile(file: File): Promise<RestoredAppState> {
-  const state = await readAppStateFile(file);
+async function restoreProfileFiles(files: AppState["files"], profileId: string) {
   const restoredFiles = await Promise.all(
-    state.files.map(async (uploadedFile) => {
+    files.map(async (uploadedFile) => {
       const needsDocument =
         uploadedFile.originalFileAvailable ||
         uploadedFile.textStorage === "indexeddb" ||
         uploadedFile.textStorage === "memory";
       if (!needsDocument) return { file: uploadedFile, missing: false };
 
-      const stored = await getDocument(uploadedFile.id);
+      const stored = await getDocument(uploadedFile.id, profileId);
       if (stored) return { file: uploadedFile, missing: false };
       return {
         file: {
@@ -45,9 +44,31 @@ export async function restoreAppStateFile(file: File): Promise<RestoredAppState>
       };
     })
   );
+  return {
+    files: restoredFiles.map((result) => result.file),
+    missingDocuments: restoredFiles.filter((result) => result.missing).length,
+  };
+}
+
+export async function restoreAppStateFile(file: File): Promise<RestoredAppState> {
+  const state = await readAppStateFile(file);
+  const profileEntries = Object.entries(state.profileData ?? {});
+  const [active, ...inactive] = await Promise.all([
+    restoreProfileFiles(state.files, state.activeProfileId ?? "local"),
+    ...profileEntries.map(([profileId, data]) => restoreProfileFiles(data.files, profileId)),
+  ]);
+  const profileData = Object.fromEntries(
+    profileEntries.map(([profileId, data], index) => [
+      profileId,
+      { ...data, files: inactive[index].files },
+    ])
+  );
 
   return {
-    state: { ...state, files: restoredFiles.map((result) => result.file) },
-    missingDocuments: restoredFiles.filter((result) => result.missing).length,
+    state: { ...state, files: active.files, profileData },
+    missingDocuments: [active, ...inactive].reduce(
+      (total, result) => total + result.missingDocuments,
+      0
+    ),
   };
 }

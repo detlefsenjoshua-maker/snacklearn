@@ -4,6 +4,9 @@ import type {
   AppState,
   CalendarEvent,
   LearningUnit,
+  LearnerProfile,
+  LearnerProfileKind,
+  ProfileData,
   QuizAttempt,
   QuizQuestion,
   ReviewCard,
@@ -15,10 +18,17 @@ import type {
 import { scheduleReview, type RecallRating } from "./spaced-repetition";
 import { materializeCourse, type GeneratedCourseDraft } from "./course-generation";
 import { recalculateSubjectProgress } from "./learning-progress";
+import { deleteDocument } from "./documents/document-storage";
 
 interface AppStore extends AppState {
   quizAttempts: QuizAttempt[];
+  profiles: LearnerProfile[];
+  activeProfileId: string;
+  profileData: Record<string, ProfileData>;
   replaceState: (state: AppState) => void;
+  addProfile: (profile: Pick<LearnerProfile, "name" | "kind" | "color">) => boolean;
+  switchProfile: (id: string) => boolean;
+  removeProfile: (id: string) => Promise<boolean>;
   addSubject: (subject: Omit<Subject, "id" | "createdAt">) => void;
   updateSubjectProgress: (id: string, progress: number) => void;
   setSubjectProgressMode: (id: string, mode: "manual" | "automatic") => void;
@@ -74,9 +84,90 @@ const defaultSubjects: Subject[] = [
   { id: "wirtschaftsrecht", name: "Wirtschaftsrecht", shortName: "WIRT", color: "cyan", progress: 1, createdAt: new Date().toISOString() },
 ];
 
+export const DEFAULT_PROFILE_ID = "local";
+
+const defaultProfile: LearnerProfile = {
+  id: DEFAULT_PROFILE_ID,
+  name: "Mein Lernprofil",
+  kind: "adult",
+  color: "amber",
+  createdAt: new Date().toISOString(),
+};
+
+function emptyProfileData(kind: LearnerProfileKind): ProfileData {
+  return {
+    subjects: defaultSubjects.map((subject) => ({
+      ...subject,
+      progressMode: "automatic" as const,
+    })),
+    units: [],
+    questions: [],
+    reviewCards: [],
+    events: [],
+    sessions: [],
+    quizAttempts: [],
+    files: [],
+    dailyGoalMinutes: kind === "child" ? 20 : 50,
+    preferredUnitDuration: 5,
+  };
+}
+
+function currentProfileData(state: AppStore): ProfileData {
+  return {
+    subjects: state.subjects,
+    units: state.units,
+    questions: state.questions,
+    reviewCards: state.reviewCards,
+    events: state.events,
+    sessions: state.sessions,
+    quizAttempts: state.quizAttempts,
+    files: state.files,
+    dailyGoalMinutes: state.dailyGoalMinutes,
+    preferredUnitDuration: state.preferredUnitDuration,
+  };
+}
+
+function normalizeState(
+  state: AppState
+): AppState & Required<Pick<AppState, "profiles" | "activeProfileId" | "profileData" | "quizAttempts">> {
+  const activeProfileId = state.activeProfileId ?? DEFAULT_PROFILE_ID;
+  const profiles = state.profiles ? [...state.profiles] : [];
+  if (!profiles.some((profile) => profile.id === activeProfileId)) {
+    profiles.push(
+      activeProfileId === DEFAULT_PROFILE_ID
+        ? { ...defaultProfile }
+        : {
+            id: activeProfileId,
+            name: "Importiertes Profil",
+            kind: "adult",
+            color: "amber",
+            createdAt: new Date().toISOString(),
+          }
+    );
+  }
+  const profileData = { ...state.profileData };
+  delete profileData[activeProfileId];
+  for (const profile of profiles) {
+    if (profile.id !== activeProfileId && !profileData[profile.id]) {
+      profileData[profile.id] = emptyProfileData(profile.kind);
+    }
+  }
+  return {
+    ...state,
+    profiles,
+    activeProfileId,
+    profileData,
+    quizAttempts: state.quizAttempts ?? [],
+  };
+}
+
+function isProcessing(state: AppStore): boolean {
+  return state.files.some((file) => file.status === "processing");
+}
+
 export const useAppStore = create<AppStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       subjects: defaultSubjects,
       units: [],
       questions: [],
@@ -87,8 +178,82 @@ export const useAppStore = create<AppStore>()(
       files: [],
       dailyGoalMinutes: 50,
       preferredUnitDuration: 5,
+      profiles: [defaultProfile],
+      activeProfileId: DEFAULT_PROFILE_ID,
+      profileData: {},
 
-      replaceState: (state) => set(() => ({ ...state, quizAttempts: state.quizAttempts ?? [] })),
+      replaceState: (state) => set(() => normalizeState(state)),
+
+      addProfile: (input) => {
+        const state = get();
+        const name = input.name.trim();
+        if (!name || name.length > 80 || isProcessing(state)) return false;
+        const profile: LearnerProfile = {
+          id: uid(),
+          name,
+          kind: input.kind,
+          color: input.color,
+          createdAt: new Date().toISOString(),
+        };
+        const data = emptyProfileData(profile.kind);
+        set({
+          profiles: [...state.profiles, profile],
+          profileData: {
+            ...state.profileData,
+            [state.activeProfileId]: currentProfileData(state),
+          },
+          activeProfileId: profile.id,
+          ...data,
+          quizAttempts: [],
+        });
+        return true;
+      },
+
+      switchProfile: (id) => {
+        const state = get();
+        if (id === state.activeProfileId) return true;
+        const target = state.profileData[id];
+        if (!target || !state.profiles.some((profile) => profile.id === id) || isProcessing(state)) {
+          return false;
+        }
+        const profileData = {
+          ...state.profileData,
+          [state.activeProfileId]: currentProfileData(state),
+        };
+        delete profileData[id];
+        set({
+          ...target,
+          quizAttempts: target.quizAttempts ?? [],
+          profiles: state.profiles,
+          activeProfileId: id,
+          profileData,
+        });
+        return true;
+      },
+
+      removeProfile: async (id) => {
+        const state = get();
+        const target = state.profileData[id];
+        if (
+          id === state.activeProfileId ||
+          state.profiles.length <= 1 ||
+          !target ||
+          !state.profiles.some((profile) => profile.id === id) ||
+          isProcessing(state)
+        ) {
+          return false;
+        }
+        await Promise.all(target.files.map((file) => deleteDocument(file.id, id)));
+        const current = get();
+        if (id === current.activeProfileId || !current.profileData[id]) return false;
+        const profileData = { ...current.profileData };
+        delete profileData[id];
+        set({
+          profiles: current.profiles.filter((profile) => profile.id !== id),
+          profileData,
+        });
+        return true;
+      },
 
       addSubject: (subject) =>
         set((state) => ({

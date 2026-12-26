@@ -8,6 +8,7 @@ import { useAppStore } from "@/lib/store";
 export function DataTransfer() {
   const inputRef = useRef<HTMLInputElement>(null);
   const replaceState = useAppStore((state) => state.replaceState);
+  const processing = useAppStore((state) => state.files.some((file) => file.status === "processing"));
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -35,7 +36,7 @@ export function DataTransfer() {
     try {
       const restored = await restoreAppStateFile(file);
       const confirmed = window.confirm(
-        "Dadurch wird der aktuelle lokale Datenstand durch die importierten Metadaten ersetzt. Originaldateien und Volltexte sind nicht im JSON enthalten; vorhandene IndexedDB-Einträge werden wieder verknüpft. Fortfahren?"
+        "Dadurch werden die aktuellen lokalen Daten aller Profile durch die importierten Metadaten ersetzt. Originaldateien und vollständige Volltexte sind nicht im JSON enthalten; vorhandene profilbezogene IndexedDB-Einträge werden wieder verknüpft. Fortfahren?"
       );
       if (confirmed) {
         replaceState(restored.state);
@@ -61,10 +62,10 @@ export function DataTransfer() {
     <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <h2 className="text-lg font-semibold">Datensicherung und Migration</h2>
       <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-        Exportiere deine Metadaten und Textvorschauen, bevor wir die Daten auf
-        ein Benutzerkonto und eine produktive Datenbank umstellen. Originaldateien
-        und Volltexte aus IndexedDB sind nicht Bestandteil des JSON-Backups.
-        Der Import prüft die Datei und kennzeichnet fehlende Dokumentdaten.
+        Exportiere die Metadaten und Textvorschauen aller Profile. Originaldateien
+        und vollständige Volltexte aus IndexedDB sind nicht Bestandteil des
+        JSON-Backups. Der Import prüft die Datei, verknüpft vorhandene Dokumente
+        je Profil neu und kennzeichnet fehlende Dokumentdaten.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-3">
@@ -78,7 +79,8 @@ export function DataTransfer() {
         </button>
         <button
           type="button"
-          disabled={importing}
+          disabled={importing || processing}
+          title={processing ? "Import nach Abschluss der Dateiverarbeitung möglich" : undefined}
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
         >

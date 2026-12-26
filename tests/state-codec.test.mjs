@@ -189,3 +189,34 @@ test("validiert Dauer und Plan-ID von Kalendereinträgen", () => {
     events: [{ ...state.events[0], planId: 42 }],
   })), /gültigen Snacklearn-Datenstand/);
 });
+
+test("validiert Profile und getrennte inaktive Profilstände", () => {
+  const state = {
+    ...emptyState,
+    profiles: [{
+      id: "local",
+      name: "Mein Lernprofil",
+      kind: "adult",
+      color: "amber",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    }],
+    activeProfileId: "local",
+    profileData: {
+      kind: {
+        ...emptyState,
+        dailyGoalMinutes: 20,
+        quizAttempts: [],
+      },
+    },
+  };
+  assert.deepEqual(parseAppState(serializeAppState(state)), state);
+
+  assert.throws(() => parseAppState(JSON.stringify({
+    ...state,
+    profiles: [{ ...state.profiles[0], kind: "unbekannt" }],
+  })), /gültigen Snacklearn-Datenstand/);
+  assert.throws(() => parseAppState(JSON.stringify({
+    ...state,
+    profileData: { kind: { ...emptyState, dailyGoalMinutes: 0 } },
+  })), /gültigen Snacklearn-Datenstand/);
+});
