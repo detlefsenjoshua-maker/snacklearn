@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { useNow } from "@/lib/use-now";
+import { ExamPlanGenerator } from "./ExamPlanGenerator";
 import type { CalendarEvent } from "@/lib/types";
 import {
   ChevronLeft,
@@ -22,7 +23,10 @@ const typeConfig = {
 };
 
 function toISODate(d: Date): string {
-  return d.toISOString().slice(0, 10);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export function CalendarView() {
@@ -34,6 +38,7 @@ export function CalendarView() {
   const [formTitle, setFormTitle] = useState("");
   const [formType, setFormType] = useState<CalendarEvent["type"]>("exam");
   const [formSubject, setFormSubject] = useState("");
+  const [formDuration, setFormDuration] = useState(30);
 
   const activeMonth =
     currentMonth ??
@@ -77,8 +82,10 @@ export function CalendarView() {
       date: selectedDate,
       type: formType,
       subjectId: formSubject || undefined,
+      durationMinutes: formType === "learning" ? formDuration : undefined,
     });
     setFormTitle("");
+    setFormDuration(30);
     setFormType("exam");
     setFormSubject("");
     setShowForm(false);
@@ -226,6 +233,21 @@ export function CalendarView() {
                   ))}
                 </select>
               </div>
+              {formType === "learning" && (
+                <label className="block text-xs text-zinc-500">
+                  Dauer in Minuten
+                  <input
+                    type="number"
+                    min={5}
+                    max={480}
+                    step={5}
+                    value={formDuration}
+                    onChange={(event) => setFormDuration(Number(event.target.value))}
+                    className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+                    required
+                  />
+                </label>
+              )}
               <button
                 type="submit"
                 className="w-full rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-amber-950 hover:bg-amber-500"
@@ -257,6 +279,7 @@ export function CalendarView() {
                         <p className="text-xs text-zinc-500">
                           {config.label}
                           {subject ? ` · ${subject.name}` : ""}
+                          {ev.durationMinutes ? ` · ${ev.durationMinutes} Min` : ""}
                         </p>
                       </div>
                       <button
@@ -277,6 +300,8 @@ export function CalendarView() {
             </p>
           )}
         </div>
+
+        <ExamPlanGenerator now={now} />
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <h3 className="mb-3 font-semibold">Alle Termine</h3>
@@ -302,6 +327,9 @@ export function CalendarView() {
                         })}
                       </span>
                       <span className="truncate">{ev.title}</span>
+                      {ev.durationMinutes && (
+                        <span className="shrink-0 text-xs tabular-nums text-zinc-400">{ev.durationMinutes} Min</span>
+                      )}
                       {subject && (
                         <span className="ml-auto shrink-0 rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] dark:bg-zinc-800">
                           {subject.shortName}

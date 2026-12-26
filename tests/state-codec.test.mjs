@@ -165,3 +165,27 @@ test("migriert Lerntracking-Felder rückwärtskompatibel", () => {
     sessions: [{ ...state.sessions[0], source: "unbekannt" }],
   })), /gültigen Snacklearn-Datenstand/);
 });
+
+test("validiert Dauer und Plan-ID von Kalendereinträgen", () => {
+  const state = {
+    ...emptyState,
+    events: [{
+      id: "event-1",
+      subjectId: "subject-1",
+      title: "Lernen: Break-even",
+      date: "2026-01-12",
+      type: "learning",
+      durationMinutes: 25,
+      planId: "exam-1",
+    }],
+  };
+  assert.deepEqual(parseAppState(serializeAppState(state)), state);
+  assert.throws(() => parseAppState(JSON.stringify({
+    ...state,
+    events: [{ ...state.events[0], durationMinutes: 0 }],
+  })), /gültigen Snacklearn-Datenstand/);
+  assert.throws(() => parseAppState(JSON.stringify({
+    ...state,
+    events: [{ ...state.events[0], planId: 42 }],
+  })), /gültigen Snacklearn-Datenstand/);
+});

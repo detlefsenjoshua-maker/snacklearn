@@ -66,6 +66,8 @@ export interface CalendarEvent {
   date: string;
   type: "exam" | "deadline" | "learning";
   description?: string;
+  durationMinutes?: number;
+  planId?: string;
 }
 
 export type StudySessionSource = "manual" | "unit" | "quiz" | "snack-hop";

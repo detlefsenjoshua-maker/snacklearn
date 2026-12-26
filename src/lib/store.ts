@@ -32,6 +32,7 @@ interface AppStore extends AppState {
   reviewCard: (id: string, rating: RecallRating) => void;
   recordQuizAttempt: (attempt: Omit<QuizAttempt, "id">) => void;
   addEvent: (event: Omit<CalendarEvent, "id">) => void;
+  replaceExamPlan: (planId: string, events: Omit<CalendarEvent, "id">[]) => void;
   removeEvent: (id: string) => void;
   addSession: (session: Omit<StudySession, "id">) => void;
   addFile: (file: Omit<UploadedFile, "id" | "uploadedAt">) => string;
@@ -241,6 +242,14 @@ export const useAppStore = create<AppStore>()(
       addEvent: (event) =>
         set((state) => ({
           events: [...state.events, { ...event, id: uid() }],
+        })),
+
+      replaceExamPlan: (planId, events) =>
+        set((state) => ({
+          events: [
+            ...state.events.filter((event) => event.planId !== planId),
+            ...events.map((event) => ({ ...event, id: uid(), planId })),
+          ],
         })),
 
       removeEvent: (id) =>

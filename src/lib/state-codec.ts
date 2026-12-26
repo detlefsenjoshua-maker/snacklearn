@@ -128,7 +128,10 @@ function isCalendarEvent(value: unknown): value is CalendarEvent {
     isString(value.title) &&
     isString(value.date) &&
     (value.type === "exam" || value.type === "deadline" || value.type === "learning") &&
-    isOptionalString(value.description)
+    isOptionalString(value.description) &&
+    (value.durationMinutes === undefined ||
+      (isNumber(value.durationMinutes) && value.durationMinutes > 0)) &&
+    isOptionalString(value.planId)
   );
 }
 
