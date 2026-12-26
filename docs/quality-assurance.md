@@ -48,4 +48,4 @@ Geprüft wurden `/`, `/lernen`, `/faecher`, `/kalender`, `/upload`, `/einstellun
 - signiertes Android-Release und Store-Veröffentlichung
 - Lasttests, Penetrationstests, formale Bedrohungsanalyse durch Externe und BWL-Fachreview
 
-Diese Punkte dürfen nicht allein aufgrund grüner Unit-Tests, Lint oder Build als erledigt gelten. Die externen Restpunkte stehen in `TODO.md`.
+Diese Punkte dürfen nicht allein aufgrund grüner Unit-Tests, Lint oder Build als erledigt gelten. Die externen Restpunkte stehen in `TODO.md`; Prüfverfahren und Freigabefelder sind in `docs/bwl-evaluation.md` und `docs/beta-launch.md` vorbereitet.
