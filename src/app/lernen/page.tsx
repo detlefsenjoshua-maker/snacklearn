@@ -32,6 +32,21 @@ function LernenContent() {
     { id: "snack-hop" as Tab, label: "Snack Hop", icon: Flame },
   ];
 
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, id: Tab) => {
+    const currentIndex = tabs.findIndex((tabItem) => tabItem.id === id);
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+    if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = tabs.length - 1;
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    const nextTab = tabs[nextIndex].id;
+    setTab(nextTab);
+    document.getElementById(`tab-${nextTab}`)?.focus();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -69,11 +84,18 @@ function LernenContent() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800 sm:flex">
+      <div role="tablist" aria-label="Lernmodi" className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800 sm:flex">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
             onClick={() => setTab(id)}
+            onKeyDown={(event) => handleTabKeyDown(event, id)}
             className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
               tab === id
                 ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-100"
@@ -86,6 +108,7 @@ function LernenContent() {
         ))}
       </div>
 
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
       {tab === "einheiten" && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
@@ -126,6 +149,7 @@ function LernenContent() {
       {tab === "quiz" && <Quiz />}
       {tab === "wiederholung" && <FlashCards />}
       {tab === "snack-hop" && <SnackHop />}
+      </div>
     </div>
   );
 }

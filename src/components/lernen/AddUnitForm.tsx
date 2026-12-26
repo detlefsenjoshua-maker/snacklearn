@@ -73,6 +73,7 @@ export function AddUnitForm() {
         <button
           type="button"
           onClick={() => setOpen(false)}
+          aria-label="Formular schließen"
           className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
         >
           <X className="h-4 w-4" />
@@ -105,6 +106,7 @@ export function AddUnitForm() {
             <div className="flex rounded-lg border border-zinc-300 text-sm dark:border-zinc-700">
               <button
                 type="button"
+                aria-pressed={duration === 5}
                 onClick={() => setDuration(5)}
                 className={`flex-1 rounded-l-lg px-3 py-2 font-medium transition-colors ${
                   duration === 5
@@ -116,6 +118,7 @@ export function AddUnitForm() {
               </button>
               <button
                 type="button"
+                aria-pressed={duration === 10}
                 onClick={() => setDuration(10)}
                 className={`flex-1 rounded-r-lg px-3 py-2 font-medium transition-colors ${
                   duration === 10

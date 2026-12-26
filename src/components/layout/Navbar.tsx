@@ -26,7 +26,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/80">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+      <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-2 px-4">
         <Link href="/" className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-lg">
             ⚡
@@ -34,7 +34,7 @@ export function Navbar() {
           <span className="text-lg font-bold tracking-tight">snacklearn</span>
         </Link>
 
-        <nav className="flex items-center gap-1">
+        <nav aria-label="Hauptnavigation" className="flex items-center gap-1 overflow-x-auto">
           {navItems.map(({ href, label, icon: Icon }) => {
             const active =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -42,7 +42,9 @@ export function Navbar() {
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
                     : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"

@@ -1,14 +1,17 @@
 {
+  "id": "/",
   "name": "Snacklearn – BWL lernen in Häppchen",
   "short_name": "Snacklearn",
-  "description": "KI-gestützte Lernplattform für BWL: kurze Lerneinheiten, Active Recall und Spaced Repetition.",
+  "description": "BWL lernen in kurzen Häppchen mit Active Recall, Spaced Repetition und Snack Hop.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#fafafa",
   "theme_color": "#fbbf24",
-  "orientation": "portrait",
+  "orientation": "any",
   "lang": "de",
   "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/icon-192.png",

@@ -206,6 +206,7 @@ export function CalendarView() {
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
                 placeholder="Titel (z.B. Klausur Buchführung)"
+                aria-label="Termin Titel"
                 className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-800"
                 autoFocus
                 required
@@ -213,6 +214,7 @@ export function CalendarView() {
               <div className="flex gap-2">
                 <select
                   value={formType}
+                  aria-label="Terminart"
                   onChange={(e) => setFormType(e.target.value as CalendarEvent["type"])}
                   className="flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-800"
                 >
@@ -222,6 +224,7 @@ export function CalendarView() {
                 </select>
                 <select
                   value={formSubject}
+                  aria-label="Fach für den Termin"
                   onChange={(e) => setFormSubject(e.target.value)}
                   className="flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-800"
                 >

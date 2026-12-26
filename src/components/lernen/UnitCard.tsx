@@ -29,8 +29,10 @@ export function UnitCard({ unit }: UnitCardProps) {
                   {subject.shortName}
                 </span>
               )}
-              <div className="flex items-center rounded-full border border-zinc-200 text-xs dark:border-zinc-700">
+              <div role="group" aria-label="Einheitendauer" className="flex items-center rounded-full border border-zinc-200 text-xs dark:border-zinc-700">
                 <button
+                  type="button"
+                  aria-pressed={unit.duration === 5}
                   onClick={() => setUnitDuration(unit.id, 5)}
                   className={`rounded-l-full px-2.5 py-0.5 font-medium transition-colors ${
                     unit.duration === 5
@@ -41,6 +43,8 @@ export function UnitCard({ unit }: UnitCardProps) {
                   5 Min
                 </button>
                 <button
+                  type="button"
+                  aria-pressed={unit.duration === 10}
                   onClick={() => setUnitDuration(unit.id, 10)}
                   className={`rounded-r-full px-2.5 py-0.5 font-medium transition-colors ${
                     unit.duration === 10
@@ -57,6 +61,7 @@ export function UnitCard({ unit }: UnitCardProps) {
           </div>
 
           <button
+            type="button"
             onClick={() => completeUnit(unit.id)}
             disabled={unit.completed}
             className={`shrink-0 rounded-full p-1.5 transition-colors ${
@@ -76,6 +81,9 @@ export function UnitCard({ unit }: UnitCardProps) {
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={`unit-content-${unit.id}`}
             onClick={() => setExpanded(!expanded)}
             className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
@@ -87,6 +95,7 @@ export function UnitCard({ unit }: UnitCardProps) {
             {expanded ? "Weniger" : "Inhalt anzeigen"}
           </button>
           <button
+            type="button"
             onClick={() => exportUnitToPdf(unit, subject)}
             className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
             title="Einheit als PDF konvertieren und herunterladen"
@@ -102,7 +111,7 @@ export function UnitCard({ unit }: UnitCardProps) {
       </div>
 
       {expanded && (
-        <div className="border-t border-zinc-100 px-5 py-4 dark:border-zinc-800">
+        <div id={`unit-content-${unit.id}`} className="border-t border-zinc-100 px-5 py-4 dark:border-zinc-800">
           <UnitStudyTimer unit={unit} />
           <NarrationControl unit={unit} />
           <UnitDiagram unit={unit} />

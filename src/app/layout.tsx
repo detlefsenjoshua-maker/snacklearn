@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
+import { RouteTitle } from "@/components/layout/RouteTitle";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
+import { PwaInstallPrompt } from "@/components/pwa/PwaInstallPrompt";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,9 +17,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Snacklearn – BWL lernen in 5-Minuten-Häppchen",
+  title: {
+    default: "Snacklearn – BWL lernen in Häppchen",
+    template: "%s | Snacklearn",
+  },
+  applicationName: "Snacklearn",
   description:
-    "KI-gestützte Lernplattform für BWL: kurze Lerneinheiten, Active Recall, Spaced Repetition und Lernplan-Kalender.",
+    "BWL lernen in kurzen Häppchen mit Active Recall, Spaced Repetition, Snack Hop und Lernplan-Kalender.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -44,8 +50,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
         <ServiceWorkerRegistration />
+        <RouteTitle />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:font-medium focus:text-amber-950"
+        >
+          Zum Hauptinhalt springen
+        </a>
         <Navbar />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        <PwaInstallPrompt />
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
           {children}
         </main>
       </body>

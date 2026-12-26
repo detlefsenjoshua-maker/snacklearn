@@ -51,7 +51,8 @@ export function AuthControls() {
     return (
       <Link
         href="/login"
-        className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+        aria-label="Login"
+        className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
         title="Supabase ist noch nicht konfiguriert"
       >
         <LogIn className="h-4 w-4" />
@@ -64,7 +65,8 @@ export function AuthControls() {
     return (
       <Link
         href="/login"
-        className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+        aria-label="Login"
+        className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
       >
         <LogIn className="h-4 w-4" />
         <span className="hidden sm:inline">Login</span>
@@ -77,7 +79,8 @@ export function AuthControls() {
       type="button"
       onClick={handleLogout}
       disabled={pending}
-      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800"
+      aria-label={pending ? "Abmeldung läuft" : "Logout"}
+      className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800"
       title={email}
     >
       <LogOut className="h-4 w-4" />
