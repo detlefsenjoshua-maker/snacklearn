@@ -6,7 +6,11 @@ import { parseAppState, serializeAppState } from "../state-codec";
 import type { AppRepository } from "./repository";
 
 export class LocalJsonRepository implements AppRepository {
-  constructor(private readonly filePath: string) {}
+  private readonly filePath: string;
+
+  constructor(filePath: string) {
+    this.filePath = filePath;
+  }
 
   async read(): Promise<AppState | null> {
     try {

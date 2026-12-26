@@ -8,6 +8,8 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 - [x] **Schritt 2: Datenvertrag und Repository implementieren** – versionierter State-Codec sowie eine serverseitige Repository-Schnittstelle mit lokalem JSON-Adapter für die Entwicklung.
 - [x] **Schritt 3: Lokale Datenmigration vorbereiten** – JSON-Export und validierten Import für den vorhandenen Zustand bereitstellen.
 - [ ] **Schritt 4: Produktiv-Backend und Authentifizierung** – Datenbank, EU-Hosting, Benutzerkonten, Autorisierung und serverseitige Persistenz anbinden.
+  - [x] **Schritt 4a: Supabase-Grundlagen** – RLS-Migration und benutzerbezogener Repository-Adapter implementiert und mit Mocks geprüft.
+  - [ ] **Schritt 4b: Supabase-Projekt und Auth** – EU-Projekt, entfernte Migration, Session-Client, Login/Logout und geschützte Endpunkte.
 - [ ] **Schritt 5: Echte Dokumentenpipeline** – PDF-/Bild-/Folien-Upload, OCR, Textextraktion, Validierung und Verarbeitungsstatus.
 - [ ] **Schritt 6: KI-Kurserstellung** – Themen und Unterlagen in variable viele Lektionen umwandeln; 5-/10-Minuten-Auswahl vor der finalen Generierung.
 - [ ] **Schritt 7: Lernmedien und Quizqualität** – beschriftete Bilder, Vorlesestimme, Denkfehler-Quizze und Snack Hop.

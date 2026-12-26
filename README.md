@@ -31,6 +31,7 @@ npm run lint     # ESLint
 | Sprache    | TypeScript                           |
 | Styling    | Tailwind CSS 4                       |
 | State      | Zustand (mit localStorage-Persistenz)|
+| Backend    | Supabase-Adapter vorbereitet; noch nicht verbunden |
 | Diagramme  | Recharts                             |
 | Upload     | react-dropzone                       |
 | PDF        | jsPDF                                |
@@ -57,9 +58,13 @@ src/
     ├── spaced-repetition.ts # SM-2 Algorithmus
     ├── state-codec.ts       # Validierung und Versionierung des Datenstands
     ├── persistence.ts       # Browser-Export und -Import
-    ├── server/              # Repository-Vertrag und lokaler JSON-Adapter
+    ├── server/              # Repository-Verträge, JSON- und Supabase-Adapter
     └── pdf-export.ts        # PDF-Generierung
 ```
+
+## Roadmap und Backend
+
+Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md).
 
 ## Hinweis
 
