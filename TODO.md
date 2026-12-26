@@ -26,8 +26,8 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
   - [x] **Schritt 8a: Lerntracking und adaptive Steuerung** – aktive Sekundenerfassung für Einheiten, Quiz und Snack Hop, Quizversuche, SM-2-Updates und automatischer Fachfortschritt mit manueller Übersteuerung implementiert und mit 37 Tests sowie Store-Integration geprüft.
   - [x] **Schritt 8b: Klausurbezogener Lernplan** – UTC-/werktagsbasierte Planung mit Tageskapazität, Restwarnungen, Vorschau und atomarer Planersetzung implementiert und mit 43 Tests sowie Store-Integration geprüft.
 - [ ] **Schritt 9: UI/UX und Android** – Original-Abläufe, barrierearme Zustände, Offline-Nutzung und App-Veröffentlichung.
-  - [ ] **Schritt 9a: UI/UX und Barrierefreiheit** – tastaturbedienbare Navigation, Fokuszustände, reduzierte Bewegung, accessible Namen und Lernmodus-Tabs.
-  - [ ] **Schritt 9b: Offline und PWA** – robuster Service Worker ohne API-Daten-Caching, App-Shell-Precaching, Offline-Anzeige und Installationsdialog.
+  - [x] **Schritt 9a: UI/UX und Barrierefreiheit** – Skip-Link, Routentitel, Fokus-/Reduced-Motion-Regeln, accessible Namen und tastaturbedienbare Lernmodus-Tabs implementiert und geprüft; vollständiger WCAG-Audit bleibt für die Beta offen.
+  - [x] **Schritt 9b: Offline und PWA** – Service Worker mit API-Bypass, App-Shell-/Asset-Precaching, Offline-Fallback und -Anzeige sowie Browser-Installationsdialog implementiert und mit 49 Tests einschließlich VM-Verhaltenstests geprüft.
   - [ ] **Schritt 9c: Android-Release** – signiertes App-Paket, Release-Prüfung und Store-Veröffentlichung mit externen Konten, Schlüsseln und ausdrücklicher Freigabe.
 - [ ] **Schritt 10: Tarife und Familie** – Personalisierung, Kinderprofile, Pro-Abo und gegebenenfalls Enterprise.
 - [ ] **Schritt 11: Qualität und Launch** – Tests, BWL-Fachevaluierung, Sicherheit, Datenschutz, Beta und Dokumentation.
