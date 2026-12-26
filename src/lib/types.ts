@@ -1,0 +1,92 @@
+export type UnitDuration = 5 | 10;
+
+export type SubjectColor =
+  | "blue"
+  | "green"
+  | "amber"
+  | "rose"
+  | "violet"
+  | "cyan";
+
+export interface Subject {
+  id: string;
+  name: string;
+  shortName: string;
+  color: SubjectColor;
+  progress: number; // 1–10 in 0.5 steps
+  createdAt: string;
+}
+
+export interface LearningUnit {
+  id: string;
+  subjectId: string;
+  title: string;
+  description: string;
+  duration: UnitDuration;
+  content: string;
+  imageUrl?: string;
+  createdAt: string;
+  completed: boolean;
+  completedAt?: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  unitId: string;
+  question: string;
+  correctAnswer: string;
+  wrongAnswers: string[];
+  explanation: string;
+}
+
+export interface ReviewCard {
+  id: string;
+  unitId: string;
+  subjectId: string;
+  front: string;
+  back: string;
+  easeFactor: number;
+  interval: number;
+  repetitions: number;
+  nextReviewDate: string;
+  lastReviewedAt?: string;
+}
+
+export interface CalendarEvent {
+  id: string;
+  subjectId?: string;
+  title: string;
+  date: string;
+  type: "exam" | "deadline" | "learning";
+  description?: string;
+}
+
+export interface StudySession {
+  id: string;
+  date: string;
+  durationMinutes: number;
+  subjectId?: string;
+  unitsCompleted: number;
+}
+
+export interface UploadedFile {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  subjectId?: string;
+  uploadedAt: string;
+  status: "processing" | "ready" | "error";
+}
+
+export interface AppState {
+  subjects: Subject[];
+  units: LearningUnit[];
+  questions: QuizQuestion[];
+  reviewCards: ReviewCard[];
+  events: CalendarEvent[];
+  sessions: StudySession[];
+  files: UploadedFile[];
+  dailyGoalMinutes: number;
+  preferredUnitDuration: UnitDuration;
+}

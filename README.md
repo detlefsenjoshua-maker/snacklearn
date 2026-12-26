@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⚡ Snacklearn
 
-## Getting Started
+KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Minuten) mit Active Recall und Spaced Repetition. Gebaut mit Next.js, TypeScript und Tailwind CSS. Als PWA installierbar (Android).
 
-First, run the development server:
+## Features
+
+- **Dashboard** – Tagesziel (standardmäßig 50 Min) mit grafischer Wochenübersicht, Fortschritt pro Fach, fällige Wiederholungen und anstehende Termine
+- **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
+- **Upload** – VL- und Übungsfolien per **Drag & Drop** (PDF, PPT, PPTX, Bilder), optional einem Fach zuordenbar
+- **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit typischen Denkfehlern (**Active Recall**) und Karteikarten nach dem **SM-2-Algorithmus** (**Spaced Repetition**)
+- **Kalender** – Lernplan mit **Klausurerterminen und Abgaben**, pro Fach filterbar
+- **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
+- **PWA** – auf Android-Geräten als App installierbar
+
+## Entwicklung
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # Entwicklungsserver auf http://localhost:3000
+npm run build    # Produktions-Build
+npm run lint     # ESLint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech-Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Bereich    | Technologie                          |
+| ---------- | ------------------------------------ |
+| Framework  | Next.js 16 (App Router)              |
+| Sprache    | TypeScript                           |
+| Styling    | Tailwind CSS 4                       |
+| State      | Zustand (mit localStorage-Persistenz)|
+| Diagramme  | Recharts                             |
+| Upload     | react-dropzone                       |
+| PDF        | jsPDF                                |
+| Kalender   | date-fns                             |
+| Icons      | lucide-react                         |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Projektstruktur
 
-## Learn More
+```
+src/
+├── app/                 # Seiten (Dashboard, Fächer, Lernen, Kalender, Upload)
+├── components/
+│   ├── dashboard/       # Tagesziel, Fortschritt, Wiederholungen, Termine
+│   ├── faecher/         # Fachkarten mit Fortschritts-Skala
+│   ├── kalender/        # Monatsansicht mit Terminverwaltung
+│   ├── layout/          # Navigation
+│   ├── lernen/          # Einheiten, Quiz, Karteikarten
+│   ├── pwa/             # Service-Worker-Registrierung
+│   └── upload/          # Drag & Drop Zone
+└── lib/
+    ├── store.ts             # Zustand Store (persistent)
+    ├── types.ts             # TypeScript-Typen
+    ├── spaced-repetition.ts # SM-2 Algorithmus
+    └── pdf-export.ts        # PDF-Generierung
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Hinweis
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Die KI-Generierung von Lerneinheiten aus hochgeladenem Material ist derzeit
+simuliert. Die Anbindung eines KI-Backends (z.B. für automatisches Erstellen
+von Einheiten, Quizfragen und Karteikarten aus Folien) ist als nächster
+Schritt vorgesehen.
