@@ -30,6 +30,9 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
   - [x] **Schritt 9b: Offline und PWA** – Service Worker mit API-Bypass, App-Shell-/Asset-Precaching, Offline-Fallback und -Anzeige sowie Browser-Installationsdialog implementiert und mit 49 Tests einschließlich VM-Verhaltenstests geprüft.
   - [ ] **Schritt 9c: Android-Release** – signiertes App-Paket, Release-Prüfung und Store-Veröffentlichung mit externen Konten, Schlüsseln und ausdrücklicher Freigabe.
 - [ ] **Schritt 10: Tarife und Familie** – Personalisierung, Kinderprofile, Pro-Abo und gegebenenfalls Enterprise.
+  - [x] **Schritt 10a: Lokale Profile und Personalisierung** – Erwachsenen- und Kinderprofile mit getrennten Lernständen, Zielen und Dokumenten-Namespaces, Legacy-kompatiblem Import, Upload-Sperre und Profilverwaltung implementiert; 51 Tests, Store-/Import-Integration, Lint, Build und Loopback-Smoke erfolgreich. Keine Zugriffskontrolle oder Kindersicherung.
+  - [ ] **Schritt 10b: Tarif- und Berechtigungsvertrag** – nachvollziehbare Free-/Pro-/Enterprise-Leistungsgrenzen ohne Zahlungs-Simulation.
+  - [ ] **Schritt 10c: Echte Abrechnung und Enterprise** – Zahlungsanbieter, Abos, Rechnungen, Webhooks, Steuer-/Vertragsprozesse und produktive Freigaben; extern blockiert.
 - [ ] **Schritt 11: Qualität und Launch** – Tests, BWL-Fachevaluierung, Sicherheit, Datenschutz, Beta und Dokumentation.
 
 ## Definition of Done für jeden Schritt
