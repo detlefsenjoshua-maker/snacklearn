@@ -14,6 +14,7 @@ import type {
 import { scheduleReview, type RecallRating } from "./spaced-repetition";
 
 interface AppStore extends AppState {
+  replaceState: (state: AppState) => void;
   addSubject: (subject: Omit<Subject, "id" | "createdAt">) => void;
   updateSubjectProgress: (id: string, progress: number) => void;
   removeSubject: (id: string) => void;
@@ -58,6 +59,8 @@ export const useAppStore = create<AppStore>()(
       files: [],
       dailyGoalMinutes: 50,
       preferredUnitDuration: 5,
+
+      replaceState: (state) => set(() => ({ ...state })),
 
       addSubject: (subject) =>
         set((state) => ({

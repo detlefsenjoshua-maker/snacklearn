@@ -7,6 +7,7 @@ import {
   CalendarDays,
   GraduationCap,
   LayoutDashboard,
+  Settings,
   Upload,
 } from "lucide-react";
 
@@ -16,6 +17,7 @@ const navItems = [
   { href: "/lernen", label: "Lernen", icon: GraduationCap },
   { href: "/kalender", label: "Kalender", icon: CalendarDays },
   { href: "/upload", label: "Upload", icon: Upload },
+  { href: "/einstellungen", label: "Einstellungen", icon: Settings },
 ];
 
 export function Navbar() {

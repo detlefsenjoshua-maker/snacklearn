@@ -1,0 +1,24 @@
+# Snacklearn – Arbeitsschritte
+
+Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und geprüft ist. Der aktuelle Stand ist ein lokaler Frontend-Prototyp; produktive Infrastruktur und externe KI-Dienste sind separat auszuweisen.
+
+## Aktueller Umsetzungsblock
+
+- [x] **Schritt 1: Architektur festlegen** – Next.js-BFF, Repository-Adapter, Produktionsgrenzen und Migrationsweg dokumentieren.
+- [x] **Schritt 2: Datenvertrag und Repository implementieren** – versionierter State-Codec sowie eine serverseitige Repository-Schnittstelle mit lokalem JSON-Adapter für die Entwicklung.
+- [x] **Schritt 3: Lokale Datenmigration vorbereiten** – JSON-Export und validierten Import für den vorhandenen Zustand bereitstellen.
+- [ ] **Schritt 4: Produktiv-Backend und Authentifizierung** – Datenbank, EU-Hosting, Benutzerkonten, Autorisierung und serverseitige Persistenz anbinden.
+- [ ] **Schritt 5: Echte Dokumentenpipeline** – PDF-/Bild-/Folien-Upload, OCR, Textextraktion, Validierung und Verarbeitungsstatus.
+- [ ] **Schritt 6: KI-Kurserstellung** – Themen und Unterlagen in variable viele Lektionen umwandeln; 5-/10-Minuten-Auswahl vor der finalen Generierung.
+- [ ] **Schritt 7: Lernmedien und Quizqualität** – beschriftete Bilder, Vorlesestimme, Denkfehler-Quizze und Snack Hop.
+- [ ] **Schritt 8: Lernsteuerung automatisieren** – niveauabhängiger Fortschritt, echte Lernzeit, adaptive Wiederholungen und klausurbezogener Lernplan.
+- [ ] **Schritt 9: UI/UX und Android** – Original-Abläufe, barrierearme Zustände, Offline-Nutzung und App-Veröffentlichung.
+- [ ] **Schritt 10: Tarife und Familie** – Personalisierung, Kinderprofile, Pro-Abo und gegebenenfalls Enterprise.
+- [ ] **Schritt 11: Qualität und Launch** – Tests, BWL-Fachevaluierung, Sicherheit, Datenschutz, Beta und Dokumentation.
+
+## Definition of Done für jeden Schritt
+
+- Der Code ist auf dem bestehenden PR-Branch committed und gepusht.
+- `npm run test`, `npm run lint` und `npm run build` sind erfolgreich, soweit für den Schritt relevant.
+- Externe Dienste, Zugangsdaten oder Deployments werden nicht stillschweigend vorausgesetzt.
+- Der Schritt ist in diesem Dokument abgehakt und im PR beschrieben.

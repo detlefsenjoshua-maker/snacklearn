@@ -1,0 +1,35 @@
+# Architektur
+
+## Ausgangspunkt
+
+Die aktuelle Anwendung ist ein Next.js-Frontend mit Zustand. Der Zustand wird mit `zustand/persist` im localStorage des Browsers gespeichert. Das ist für die Bedienung und Demonstrationen geeignet, aber nicht für Benutzerkonten, geräteübergreifende Synchronisation oder vertrauliche Lernunterlagen.
+
+## Zielarchitektur
+
+1. **Next.js als Backend for Frontend**: Route Handlers oder Server Functions nehmen Anfragen entgegen. Öffentliche Schreib-Endpunkte erhalten erst nach der Authentifizierung und Autorisierung eine produktive Freigabe.
+2. **Repository-Adapter**: Die Fachlogik kennt eine kleine Repository-Schnittstelle. Ein lokaler JSON-Adapter dient der Entwicklung; ein späterer Datenbank-Adapter ersetzt ihn, ohne die Fachlogik umzuschreiben.
+3. **PostgreSQL in der EU**: Für den Produktivbetrieb sind relationale Daten, Transaktionen, Backups und ein Löschen auf Benutzeranfrage vorgesehen. Die konkrete Infrastruktur wird erst mit den Zugangsdaten und der Freigabe eingerichtet.
+4. **Objekt-Speicher für Unterlagen**: PDFs, Bilder und Folien werden nicht in der Datenbank abgelegt. Metadaten und Verarbeitungsstatus bleiben getrennt vom binären Inhalt.
+5. **KI-Adapter**: Dokumentenverarbeitung, Kurserstellung, Bildgenerierung und Sprachausgabe werden hinter austauschbaren Schnittstellen gekapselt. API-Schlüssel bleiben ausschließlich in Server-Umgebungsvariablen.
+6. **Authentifizierung vor produktiven Schreibzugriffen**: Benutzerkonten, Rollen und die Zuordnung jeder Ressource zu einem Benutzer sind Voraussetzung für die öffentliche API.
+
+## Erster Implementierungsblock
+
+Dieser Block erstellt keine produktive Cloud-Infrastruktur. Er legt den versionierten Datenvertrag, eine Repository-Schnittstelle und einen lokalen JSON-Adapter an. Außerdem erhalten Bestandsinhaber einen JSON-Export und einen validierten Import, damit vorhandene lokale Daten migriert werden können.
+
+Der lokale JSON-Adapter ist ausdrücklich **kein Ersatz für die produktive Datenbank**. Er wird nicht ohne Authentifizierung als öffentlicher Endpunkt bereitgestellt.
+
+## Migrationsweg
+
+1. Bestehenden Zustand als versionierte JSON-Datei exportieren.
+2. Datenvertrag und Repository-Adapter testen.
+3. Produktivdatenbank und Authentifizierung einrichten.
+4. Export beim ersten Login validieren und dem Benutzerkonto zuordnen.
+5. Erst nach erfolgreicher Migration die lokale Persistenz ablösen.
+
+## Nicht Bestandteil dieses Blocks
+
+- Keine echten OCR- oder KI-Aufrufe.
+- Keine Benutzerkonten oder Cloud-Synchronisation.
+- Kein Deployment und keine Veröffentlichung von Sandbox-Diensten.
+- Keine Enterprise-Infrastruktur.

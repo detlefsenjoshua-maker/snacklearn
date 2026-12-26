@@ -1,0 +1,206 @@
+import type {
+  AppState,
+  CalendarEvent,
+  LearningUnit,
+  QuizQuestion,
+  ReviewCard,
+  Subject,
+  SubjectColor,
+  StudySession,
+  UnitDuration,
+  UploadedFile,
+} from "./types";
+
+export const STATE_EXPORT_VERSION = 1;
+
+export interface AppStateExport {
+  version: typeof STATE_EXPORT_VERSION;
+  exportedAt: string;
+  state: AppState;
+}
+
+const subjectColors: readonly SubjectColor[] = [
+  "blue",
+  "green",
+  "amber",
+  "rose",
+  "violet",
+  "cyan",
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isOptionalString(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
+}
+
+function isNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isDuration(value: unknown): value is UnitDuration {
+  return value === 5 || value === 10;
+}
+
+function isSubject(value: unknown): value is Subject {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    isString(value.shortName) &&
+    isString(value.color) &&
+    subjectColors.includes(value.color as SubjectColor) &&
+    isNumber(value.progress) &&
+    value.progress >= 1 &&
+    value.progress <= 10 &&
+    Number.isInteger(value.progress * 2) &&
+    isString(value.createdAt)
+  );
+}
+
+function isLearningUnit(value: unknown): value is LearningUnit {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.subjectId) &&
+    isString(value.title) &&
+    isString(value.description) &&
+    isDuration(value.duration) &&
+    isString(value.content) &&
+    isOptionalString(value.imageUrl) &&
+    isString(value.createdAt) &&
+    typeof value.completed === "boolean" &&
+    isOptionalString(value.completedAt)
+  );
+}
+
+function isQuizQuestion(value: unknown): value is QuizQuestion {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.unitId) &&
+    isString(value.question) &&
+    isString(value.correctAnswer) &&
+    Array.isArray(value.wrongAnswers) &&
+    value.wrongAnswers.every(isString) &&
+    isString(value.explanation)
+  );
+}
+
+function isReviewCard(value: unknown): value is ReviewCard {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.unitId) &&
+    isString(value.subjectId) &&
+    isString(value.front) &&
+    isString(value.back) &&
+    isNumber(value.easeFactor) &&
+    value.easeFactor > 0 &&
+    isNumber(value.interval) &&
+    value.interval >= 0 &&
+    isNumber(value.repetitions) &&
+    value.repetitions >= 0 &&
+    isString(value.nextReviewDate) &&
+    isOptionalString(value.lastReviewedAt)
+  );
+}
+
+function isCalendarEvent(value: unknown): value is CalendarEvent {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isOptionalString(value.subjectId) &&
+    isString(value.title) &&
+    isString(value.date) &&
+    (value.type === "exam" || value.type === "deadline" || value.type === "learning") &&
+    isOptionalString(value.description)
+  );
+}
+
+function isStudySession(value: unknown): value is StudySession {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.date) &&
+    isNumber(value.durationMinutes) &&
+    value.durationMinutes >= 0 &&
+    isOptionalString(value.subjectId) &&
+    isNumber(value.unitsCompleted) &&
+    value.unitsCompleted >= 0
+  );
+}
+
+function isUploadedFile(value: unknown): value is UploadedFile {
+  return (
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    isString(value.type) &&
+    isNumber(value.size) &&
+    value.size >= 0 &&
+    isOptionalString(value.subjectId) &&
+    isString(value.uploadedAt) &&
+    (value.status === "processing" || value.status === "ready" || value.status === "error")
+  );
+}
+
+export function isAppState(value: unknown): value is AppState {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.subjects) &&
+    value.subjects.every(isSubject) &&
+    Array.isArray(value.units) &&
+    value.units.every(isLearningUnit) &&
+    Array.isArray(value.questions) &&
+    value.questions.every(isQuizQuestion) &&
+    Array.isArray(value.reviewCards) &&
+    value.reviewCards.every(isReviewCard) &&
+    Array.isArray(value.events) &&
+    value.events.every(isCalendarEvent) &&
+    Array.isArray(value.sessions) &&
+    value.sessions.every(isStudySession) &&
+    Array.isArray(value.files) &&
+    value.files.every(isUploadedFile) &&
+    isNumber(value.dailyGoalMinutes) &&
+    value.dailyGoalMinutes > 0 &&
+    isDuration(value.preferredUnitDuration)
+  );
+}
+
+export function serializeAppState(state: AppState): string {
+  const envelope: AppStateExport = {
+    version: STATE_EXPORT_VERSION,
+    exportedAt: new Date().toISOString(),
+    state,
+  };
+  return JSON.stringify(envelope, null, 2);
+}
+
+export function parseAppState(input: string): AppState {
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(input) as unknown;
+  } catch {
+    throw new Error("Die Datei enthält kein gültiges JSON.");
+  }
+
+  if (isRecord(decoded) && "version" in decoded) {
+    if (decoded.version !== STATE_EXPORT_VERSION) {
+      throw new Error("Die Version der Exportdatei wird nicht unterstützt.");
+    }
+    decoded = decoded.state;
+  }
+
+  if (!isAppState(decoded)) {
+    throw new Error("Die Datei enthält keinen gültigen Snacklearn-Datenstand.");
+  }
+
+  return decoded;
+}

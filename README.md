@@ -11,12 +11,14 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **Kalender** – Lernplan mit **Klausurerterminen und Abgaben**, pro Fach filterbar
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
 - **PWA** – auf Android-Geräten als App installierbar
+- **Datensicherung** – versionierter JSON-Export und validierter Import unter `/einstellungen`
 
 ## Entwicklung
 
 ```bash
 npm install
 npm run dev      # Entwicklungsserver auf http://localhost:3000
+npm run test     # Tests für den Datenvertrag
 npm run build    # Produktions-Build
 npm run lint     # ESLint
 ```
@@ -39,7 +41,7 @@ npm run lint     # ESLint
 
 ```
 src/
-├── app/                 # Seiten (Dashboard, Fächer, Lernen, Kalender, Upload)
+├── app/                 # Seiten (Dashboard, Fächer, Lernen, Kalender, Upload, Einstellungen)
 ├── components/
 │   ├── dashboard/       # Tagesziel, Fortschritt, Wiederholungen, Termine
 │   ├── faecher/         # Fachkarten mit Fortschritts-Skala
@@ -47,11 +49,15 @@ src/
 │   ├── layout/          # Navigation
 │   ├── lernen/          # Einheiten, Quiz, Karteikarten
 │   ├── pwa/             # Service-Worker-Registrierung
+│   ├── settings/        # JSON-Export und -Import
 │   └── upload/          # Drag & Drop Zone
 └── lib/
     ├── store.ts             # Zustand Store (persistent)
     ├── types.ts             # TypeScript-Typen
     ├── spaced-repetition.ts # SM-2 Algorithmus
+    ├── state-codec.ts       # Validierung und Versionierung des Datenstands
+    ├── persistence.ts       # Browser-Export und -Import
+    ├── server/              # Repository-Vertrag und lokaler JSON-Adapter
     └── pdf-export.ts        # PDF-Generierung
 ```
 
