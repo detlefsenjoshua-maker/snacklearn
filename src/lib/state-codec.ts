@@ -74,6 +74,11 @@ function isLearningUnit(value: unknown): value is LearningUnit {
     isDuration(value.duration) &&
     isString(value.content) &&
     isOptionalString(value.imageUrl) &&
+    (value.diagram === undefined ||
+      value.diagram === "learning-loop" ||
+      value.diagram === "material-flow" ||
+      value.diagram === "marketing-mix" ||
+      value.diagram === "break-even") &&
     isString(value.createdAt) &&
     typeof value.completed === "boolean" &&
     isOptionalString(value.completedAt)

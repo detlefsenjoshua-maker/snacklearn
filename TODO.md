@@ -20,6 +20,8 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
   - [x] **Schritt 6a: Provider-Vertrag ohne Live-API** – validierte Kursdaten, Provider-Schnittstelle, deterministischer Fake-Provider und atomare Übernahme in den Store implementiert und mit sechs Tests sowie Store-Integration geprüft; keine Netzwerkaufrufe.
   - [ ] **Schritt 6b: Echte Provider-Anbindung** – ausgewählten KI-Provider serverseitig anbinden, Zugangsdaten/Freigabe klären und reale Kursgenerierung mit 5-/10-Minuten-Auswahl testen.
 - [ ] **Schritt 7: Lernmedien und Quizqualität** – beschriftete Bilder, Vorlesestimme, Denkfehler-Quizze und Snack Hop.
+  - [ ] **Schritt 7a: Lokale Lernmedien** – barrierearme beschriftete SVG-Lernschemata und opt-in Browser-Vorlesestimme ohne KI- oder Media-API.
+  - [ ] **Schritt 7b: Quizqualität und Snack Hop** – verbesserte Quizführung, Denkfehler-Feedback und kurzer gamifizierter Lernlauf.
 - [ ] **Schritt 8: Lernsteuerung automatisieren** – niveauabhängiger Fortschritt, echte Lernzeit, adaptive Wiederholungen und klausurbezogener Lernplan.
 - [ ] **Schritt 9: UI/UX und Android** – Original-Abläufe, barrierearme Zustände, Offline-Nutzung und App-Veröffentlichung.
 - [ ] **Schritt 10: Tarife und Familie** – Personalisierung, Kinderprofile, Pro-Abo und gegebenenfalls Enterprise.

@@ -9,6 +9,7 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit typischen Denkfehlern (**Active Recall**) und Karteikarten nach dem **SM-2-Algorithmus** (**Spaced Repetition**)
 - **Kurs-Provider-Vertrag** – validierte Kursdaten, 5-/10-Minuten-Vorgabe und deterministischer Fake-Provider für Tests; echte KI-Anbindung weiterhin offen
+- **Lernmedien** – beschriftete lokale SVG-Lernschemata und opt-in Browser-Vorlesestimme mit Pause, Stopp und Temposteuerung
 - **Kalender** – Lernplan mit **Klausurerterminen und Abgaben**, pro Fach filterbar
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
 - **PWA** – auf Android-Geräten als App installierbar
@@ -69,7 +70,7 @@ src/
 
 ## Roadmap und Backend
 
-Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md).
+Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur ist in [`docs/architecture.md`](docs/architecture.md) beschrieben; der vorbereitete, noch nicht verbundene Supabase-Schritt in [`docs/supabase-setup.md`](docs/supabase-setup.md), die Dokumentenverarbeitung in [`docs/documents.md`](docs/documents.md) und der Kurs-Provider-Vertrag ohne Live-API in [`docs/course-generation.md`](docs/course-generation.md). Lokale Lernmedien sind in [`docs/learning-media.md`](docs/learning-media.md) beschrieben.
 
 ## Hinweis
 

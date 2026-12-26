@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useAppStore } from "@/lib/store";
 import type { LearningUnit } from "@/lib/types";
 import { exportUnitToPdf } from "@/lib/pdf-export";
+import { NarrationControl } from "./NarrationControl";
+import { UnitDiagram } from "./UnitDiagram";
 import { Clock, Download, CheckCircle2, Circle, ChevronDown, ChevronUp } from "lucide-react";
 
 interface UnitCardProps {
@@ -100,6 +102,8 @@ export function UnitCard({ unit }: UnitCardProps) {
 
       {expanded && (
         <div className="border-t border-zinc-100 px-5 py-4 dark:border-zinc-800">
+          <NarrationControl unit={unit} />
+          <UnitDiagram unit={unit} />
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
             {unit.content}
           </p>

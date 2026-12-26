@@ -65,3 +65,27 @@ test("weist ungültige verschachtelte Einträge zurück", () => {
     /gültigen Snacklearn-Datenstand/
   );
 });
+
+test("validiert optionale Lernschemata in Lerneinheiten", () => {
+  const state = {
+    ...emptyState,
+    units: [{
+      id: "unit-1",
+      subjectId: "bwl-allg",
+      title: "Break-even",
+      description: "Gewinnschwelle",
+      duration: 5,
+      content: "Erlöse und Kosten vergleichen.",
+      diagram: "break-even",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      completed: false,
+    }],
+  };
+  assert.deepEqual(parseAppState(serializeAppState(state)), state);
+
+  const invalidState = {
+    ...state,
+    units: [{ ...state.units[0], diagram: "unbekannt" }],
+  };
+  assert.throws(() => parseAppState(JSON.stringify(invalidState)), /gültigen Snacklearn-Datenstand/);
+});

@@ -85,6 +85,10 @@ test("weist ungültige Provider-Ergebnisse und Querverweise zurück", async () =
   correctAlsoWrong.questions[0].wrongAnswers[0] = correctAlsoWrong.questions[0].correctAnswer;
   assert.throws(() => parseGeneratedCourseDraft(correctAlsoWrong), /doppelte Antwortoptionen/);
 
+  const invalidDiagram = structuredClone(valid);
+  invalidDiagram.units[0].diagram = "unbekannt";
+  assert.throws(() => parseGeneratedCourseDraft(invalidDiagram), /Lernschema/);
+
   await assert.rejects(
     generateValidatedCourse(
       { id: "broken", isLive: true, generateCourse: async () => ({ ...valid, units: [] }) },
@@ -102,6 +106,7 @@ test("verknüpft eine manuelle Einheit ohne Quiz mit ihrer Wiederholungskarte", 
         title: "Bedarfsermittlung",
         description: "Grundlagen",
         content: "Material- und Kapazitätsbedarf planen.",
+        diagram: "material-flow",
       }],
       questions: [],
       reviewCards: [{
@@ -120,6 +125,7 @@ test("verknüpft eine manuelle Einheit ohne Quiz mit ihrer Wiederholungskarte", 
   });
 
   assert.equal(generated.questions.length, 0);
+  assert.equal(generated.units[0].diagram, "material-flow");
   assert.equal(generated.reviewCards.length, 1);
   assert.equal(generated.reviewCards[0].unitId, generated.units[0].id);
 });

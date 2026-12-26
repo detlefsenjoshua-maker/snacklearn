@@ -3,6 +3,7 @@ import type {
   QuizQuestion,
   ReviewCard,
   UnitDuration,
+  UnitDiagramKind,
 } from "./types";
 
 export const MAX_TOTAL_SOURCE_CHARACTERS = 500_000;
@@ -26,6 +27,7 @@ export interface GeneratedUnitDraft {
   title: string;
   description: string;
   content: string;
+  diagram?: UnitDiagramKind;
 }
 
 export interface GeneratedQuestionDraft {
@@ -83,6 +85,15 @@ function isText(value: unknown, maxLength: number, allowEmpty = false): value is
     typeof value === "string" &&
     value.length <= maxLength &&
     (allowEmpty || value.trim().length > 0)
+  );
+}
+
+function isUnitDiagramKind(value: unknown): value is UnitDiagramKind {
+  return (
+    value === "learning-loop" ||
+    value === "material-flow" ||
+    value === "marketing-mix" ||
+    value === "break-even"
   );
 }
 
@@ -167,6 +178,9 @@ export function parseGeneratedCourseDraft(input: unknown): GeneratedCourseDraft 
     if (!isText(entry.content, 50_000)) {
       invalid(`Lerneinheit ${index + 1} hat keinen gültigen Inhalt.`);
     }
+    if (entry.diagram !== undefined && !isUnitDiagramKind(entry.diagram)) {
+      invalid(`Lerneinheit ${index + 1} hat ein ungültiges Lernschema.`);
+    }
 
     const key = entry.key.trim();
     if (unitKeys.has(key)) invalid("Die Schlüssel der Lerneinheiten müssen eindeutig sein.");
@@ -176,6 +190,7 @@ export function parseGeneratedCourseDraft(input: unknown): GeneratedCourseDraft 
       title: entry.title.trim(),
       description: entry.description.trim(),
       content: entry.content.trim(),
+      diagram: entry.diagram,
     };
   });
 
@@ -274,6 +289,7 @@ export function materializeCourse(options: MaterializeCourseOptions): Materializ
       description: unit.description,
       duration: options.duration,
       content: unit.content,
+      diagram: unit.diagram,
       createdAt,
       completed: false,
     };

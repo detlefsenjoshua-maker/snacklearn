@@ -1,4 +1,5 @@
 export type UnitDuration = 5 | 10;
+export type UnitDiagramKind = "learning-loop" | "material-flow" | "marketing-mix" | "break-even";
 
 export type DocumentKind = "pdf" | "image" | "powerpoint" | "text";
 export type DocumentStorageKind = "indexeddb" | "memory" | "localStorage";
@@ -28,6 +29,7 @@ export interface LearningUnit {
   duration: UnitDuration;
   content: string;
   imageUrl?: string;
+  diagram?: UnitDiagramKind;
   createdAt: string;
   completed: boolean;
   completedAt?: string;

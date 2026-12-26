@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useAppStore } from "@/lib/store";
-import type { UnitDuration } from "@/lib/types";
+import type { UnitDiagramKind, UnitDuration } from "@/lib/types";
+import { unitDiagramKinds, unitDiagramLabels } from "@/lib/learning-media";
 import { Plus, X } from "lucide-react";
 
 export function AddUnitForm() {
@@ -13,6 +14,7 @@ export function AddUnitForm() {
   const [description, setDescription] = useState("");
   const [content, setContent] = useState("");
   const [duration, setDuration] = useState<UnitDuration>(preferredUnitDuration);
+  const [diagram, setDiagram] = useState<UnitDiagramKind | "">("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +30,7 @@ export function AddUnitForm() {
           title: normalizedTitle,
           description: normalizedDescription,
           content: normalizedContent || normalizedDescription || normalizedTitle,
+          diagram: diagram || undefined,
         },
       ],
       questions: [],
@@ -43,6 +46,7 @@ export function AddUnitForm() {
     setTitle("");
     setDescription("");
     setContent("");
+    setDiagram("");
     setSubjectId("");
     setOpen(false);
   };
@@ -123,6 +127,26 @@ export function AddUnitForm() {
               </button>
             </div>
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="unit-diagram" className="mb-1 block text-sm text-zinc-500">
+            Lernschema
+          </label>
+          <select
+            id="unit-diagram"
+            value={diagram}
+            onChange={(event) => setDiagram(event.target.value as UnitDiagramKind | "")}
+            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+          >
+            <option value="">Automatisch aus dem Inhalt erkennen</option>
+            {unitDiagramKinds.map((kind) => (
+              <option key={kind} value={kind}>{unitDiagramLabels[kind]}</option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-zinc-400">
+            Beschriftetes lokales SVG-Lernschema, keine KI-Bildgenerierung.
+          </p>
         </div>
 
         <div>
