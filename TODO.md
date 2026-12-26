@@ -7,7 +7,7 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 - [x] **1. Persönliche Oberfläche entrümpeln** – Tarifanzeige ausgeblendet und Upload-/Lerntexte auf manuellen Workflow ohne KI umgestellt; 63 Tests, Typecheck, Lint, Build und Loopback-/Chunk-Smoke erfolgreich.
 - [x] **2a. Automatisierten Kernworkflow im Browser prüfen** – manuelle Quizfragen ergänzt, eingefrorene Fälligkeitszeit behoben und mit echtem Chromium erfolgreich getestet; 68 Tests, Typecheck, Lint, Build und E2E ohne Seiten-/Konsolenfehler. Eigene Unterlagen bleiben in 2b offen.
 - [ ] **2b. Kernworkflow mit eigenen Unterlagen prüfen** – den bestandenen synthetischen Browserlauf mit eigenen PDF-, PPTX-, Text- oder Bilddateien wiederholen und fachliche Auffälligkeiten beheben.
-- [ ] **3. Vollständige Sicherung und Wiederherstellung** – Originaldokumente und Volltexte zusätzlich zu Metadaten und Vorschauen sichern und wiederherstellen.
+- [x] **3. Vollständige Sicherung und Wiederherstellung** – Vollbackup Version 2 mit allen Profilen, Originalbytes und Volltexten, validiertem Import und Legacy-Kompatibilität; 74 Tests sowie Zwei-Browser-Export-/Import-Test erfolgreich. Bereinigung verwaister Altdateien folgt in Schritt 4.
 - [ ] **4. Datenverlustrisiken beheben** – mehrere Tabs, Import, Profillöschung und Offline-Nutzung prüfen.
 - [ ] **5. Eigene Geräte und PWA testen** – Installation, Offline-Start, Audio, Tastatur und Darstellung.
 - [ ] **6. Eigene BWL-Inhalte stichprobenartig prüfen** – Inhalte und automatisch zugeordnete Lernschemata fachlich kontrollieren.
