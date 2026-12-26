@@ -33,10 +33,19 @@ test("Uploads und Import verwenden profilbezogene Dokumentenschlüssel", async (
   assert.match(store, /Object\.hasOwn\(state\.profileData, id\)/);
 });
 
-test("Tarifübersicht enthält keine Schein-Buchungsaktion", async () => {
-  const overview = await source("src/components/settings/PlanOverview.tsx");
-  assert.doesNotMatch(overview, /<button/);
-  assert.match(overview, /Pro und Enterprise sind noch nicht konfiguriert/);
-  assert.match(overview, /keinen Checkout, keine Zahlung/);
-  assert.match(overview, /Extern erforderlich/);
+test("Persönliche Oberfläche blendet Tarife aus und erklärt den manuellen Workflow", async () => {
+  const settings = await source("src/app/einstellungen/page.tsx");
+  assert.doesNotMatch(settings, /PlanOverview/);
+
+  const upload = await source("src/app/upload/page.tsx");
+  const dropzone = await source("src/components/upload/DropZone.tsx");
+  const learning = await source("src/app/lernen/page.tsx");
+  const manualForm = await source("src/components/lernen/AddUnitForm.tsx");
+  for (const text of [upload, dropzone, learning]) {
+    assert.doesNotMatch(text, /KI-Generierung folgt|KI-generierten Lerneinheiten folgen|um welche zu generieren/);
+  }
+  assert.match(upload, /keine KI-Generierung statt/);
+  assert.match(dropzone, /keine KI-Generierung statt/);
+  assert.match(learning, /manuell an/);
+  assert.match(manualForm, /ohne KI übernommen/);
 });

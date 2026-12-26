@@ -2,7 +2,7 @@
 
 ## Aktueller Umfang
 
-`src/lib/entitlements.ts` beschreibt Free, Pro und Enterprise als reinen, testbaren Vertragskatalog. `PlanOverview` zeigt denselben Katalog unter `/einstellungen`. Der Katalog ist nicht mit Auth, Store, API oder einer Zahlung verbunden und schaltet keine kostenpflichtige Funktion frei.
+`src/lib/entitlements.ts` beschreibt Free, Pro und Enterprise als reinen, testbaren Vertragskatalog. `PlanOverview` ist in der persönlichen Einzelplatz-Oberfläche nicht mehr unter `/einstellungen` eingebunden. Katalog und Komponente bleiben lediglich eine inaktive Grundlage und sind nicht mit Auth, Store, API oder einer Zahlung verbunden. Sie schalten keine kostenpflichtige Funktion frei.
 
 | Tarif | Aktueller Status | Lokale Funktionen | Vorgesehene externe Funktionen |
 | --- | --- | --- | --- |
@@ -37,5 +37,5 @@ Vor einer produktiven Freischaltung sind unter anderem erforderlich:
 
 - `npm run test` bei Abschluss von Schritt 10b: 56 Tests, davon fünf für Tarifkatalog, Features, Verfügbarkeit, Limits und ungültige Eingaben. Der aktuelle Gesamtstand ist in `docs/quality-assurance.md` dokumentiert.
 - `npx tsc --noEmit`, `npm run lint` und `npm run build`: erfolgreich.
-- Loopback-Smoke-Test: `/einstellungen` mit HTTP 200; Tarifübersicht und externe Hinweise gerendert, kein Kauf- oder Checkout-Button vorhanden.
+- Historischer Loopback-Smoke-Test bei Schritt 10b: `/einstellungen` mit HTTP 200; Tarifübersicht und externe Hinweise gerendert, kein Kauf- oder Checkout-Button vorhanden. Die Übersicht ist in der persönlichen Oberfläche inzwischen ausgeblendet.
 - Keine Zahlung, kein Provider-Aufruf, kein Checkout, keine Abo-Aktivierung und kein Enterprise-Vertrag durchgeführt.

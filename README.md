@@ -8,14 +8,13 @@ KI-gestützte Lernplattform für **BWL** – lernen in kurzen Häppchen (5/10 Mi
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
 - **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen profilbezogen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit Denkfehler-Feedback und Fehlerauswertung (**Active Recall**), Karteikarten nach **SM-2** sowie **Snack Hop** mit Countdown und XP
-- **Kurs-Provider-Vertrag** – validierte Kursdaten, 5-/10-Minuten-Vorgabe und deterministischer Fake-Provider für Tests; echte KI-Anbindung weiterhin offen
+- **Manuelle Lerneinheiten** – eigene Inhalte werden ohne KI übernommen; der deterministische Kurs-Provider bleibt ausschließlich eine Testgrundlage
 - **Lernmedien** – beschriftete lokale SVG-Lernschemata und opt-in Browser-Vorlesestimme mit Pause, Stopp und Temposteuerung
 - **Kalender** – Klausuren und Abgaben sowie ein prüfbarer Klausur-Lernplan mit Tageskapazität, Wiederholungen und Restwarnungen
 - **PDF-Export** – jede Lerneinheit als PDF konvertieren und herunterladen
 - **PWA** – Offline-App-Shell ohne API-Daten-Caching, Offline-Anzeige und Browser-Installation auf Android; signiertes Store-Release weiterhin offen
 - **Datensicherung** – versionierter JSON-Export und validierter Import unter `/einstellungen`; zunächst für Metadaten und Textvorschauen, nicht für IndexedDB-Blobs/Volltexte
 - **Lernprofile** – lokale Erwachsenen- und Kinderprofile mit getrennten Lernständen, Zielen und Dokumenten-Namespaces; keine Zugriffskontrolle oder Kindersicherung
-- **Tarifvertrag** – transparente Free-/Pro-/Enterprise-Leistungsübersicht ohne Checkout oder vorgetäuschte zahlungspflichtige Freischaltung
 - **Auth-Vorbereitung** – `/login`, Login-/Logout-Controls und geschützte `/api/state`-Route; ohne Supabase-Konfiguration bleibt die Cloud-Anbindung deaktiviert
 
 ## Entwicklung

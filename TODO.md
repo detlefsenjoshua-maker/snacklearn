@@ -2,7 +2,22 @@
 
 Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und geprüft ist. Der aktuelle Stand ist ein lokaler Frontend-Prototyp; produktive Infrastruktur und externe KI-Dienste sind separat auszuweisen.
 
-## Aktueller Umsetzungsblock
+## Aktuelle Roadmap: persönlicher Einzelplatz und optionale Freundesrunde
+
+- [ ] **1. Persönliche Oberfläche entrümpeln** – Tarif-/Pro-/Enterprise-Anzeige ausblenden und den manuellen Workflow ohne irreführende KI-Versprechen darstellen.
+- [ ] **2. Kernworkflow mit eigenen Unterlagen prüfen** – Upload, Lernen, Quiz, Wiederholung, Snack Hop, Kalender und PDF-Export im echten Browser testen und Fehler beheben.
+- [ ] **3. Vollständige Sicherung und Wiederherstellung** – Originaldokumente und Volltexte zusätzlich zu Metadaten und Vorschauen sichern und wiederherstellen.
+- [ ] **4. Datenverlustrisiken beheben** – mehrere Tabs, Import, Profillöschung und Offline-Nutzung prüfen.
+- [ ] **5. Eigene Geräte und PWA testen** – Installation, Offline-Start, Audio, Tastatur und Darstellung.
+- [ ] **6. Eigene BWL-Inhalte stichprobenartig prüfen** – Inhalte und automatisch zugeordnete Lernschemata fachlich kontrollieren.
+- [ ] **7. Vertriebsweg für Freunde entscheiden** – jeweilige lokale Installation oder gemeinsame gehostete Instanz.
+- [ ] **8. Nur bei gemeinsamem Hosting: kostenlose Freundes-Accounts absichern** – produktives Supabase/Auth/RLS, Einladungen, Löschung, Export, Datenschutz, Rate Limits und Backups.
+- [ ] **9. Geschlossene Beta mit Freunden** – Feedback auswerten und kritische Probleme beheben.
+- [ ] **10. Nur bei Bedarf später** – echte KI-Anbindung, Android-Release und öffentlicher Launch.
+
+Pricing und Enterprise sind in dieser Roadmap nicht mehr enthalten. Die vorhandene Account-Oberfläche bleibt unverändert; produktive Backend-Arbeit ist nur für eine gemeinsame gehostete Freundesnutzung erforderlich.
+
+## Bisheriger Projektverlauf
 
 - [x] **Schritt 1: Architektur festlegen** – Next.js-BFF, Repository-Adapter, Produktionsgrenzen und Migrationsweg dokumentieren.
 - [x] **Schritt 2: Datenvertrag und Repository implementieren** – versionierter State-Codec sowie eine serverseitige Repository-Schnittstelle mit lokalem JSON-Adapter für die Entwicklung.

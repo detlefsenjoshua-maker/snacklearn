@@ -79,6 +79,9 @@ export function AddUnitForm() {
           <X className="h-4 w-4" />
         </button>
       </div>
+      <p className="mb-4 text-xs text-zinc-500">
+        Manuelle Eingabe: Deine Inhalte werden ohne KI übernommen.
+      </p>
 
       <div className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">

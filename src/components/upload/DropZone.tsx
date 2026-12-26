@@ -188,7 +188,7 @@ export function DropZone() {
               oder klicken zum Auswählen – PDF, TXT, MD, PPT, PPTX, PNG, JPG; maximal 15 MB
             </p>
             <p className="mt-2 text-xs text-zinc-400">
-              Verarbeitung und Dokumentenablage erfolgen lokal. Die KI-Generierung folgt später.
+              Verarbeitung und Dokumentenablage erfolgen lokal. Es findet keine KI-Generierung statt.
             </p>
           </>
         )}

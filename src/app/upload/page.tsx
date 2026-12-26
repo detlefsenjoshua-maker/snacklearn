@@ -6,9 +6,9 @@ export default function UploadPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Material hochladen</h1>
         <p className="mt-1 text-zinc-500">
-          Ziehe deine Unterlagen per Drag &amp; Drop herein. PDF- und Textdateien
-          werden lokal verarbeitet; die KI-generierten Lerneinheiten folgen in
-          späteren Schritten.
+          Ziehe deine Unterlagen per Drag &amp; Drop herein. PDF-, PPTX-, Text-
+          und Bilddateien werden lokal verarbeitet. Lerneinheiten legst du
+          anschließend manuell unter „Lernen“ an; es findet keine KI-Generierung statt.
         </p>
       </div>
       <DropZone />
