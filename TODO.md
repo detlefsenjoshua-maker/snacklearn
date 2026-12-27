@@ -8,7 +8,7 @@ Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und g
 - [x] **2a. Automatisierten Kernworkflow im Browser prüfen** – manuelle Quizfragen ergänzt, eingefrorene Fälligkeitszeit behoben und mit echtem Chromium erfolgreich getestet; 68 Tests, Typecheck, Lint, Build und E2E ohne Seiten-/Konsolenfehler. Eigene Unterlagen bleiben in 2b offen.
 - [ ] **2b. Kernworkflow mit eigenen Unterlagen prüfen** – den bestandenen synthetischen Browserlauf mit eigenen PDF-, PPTX-, Text- oder Bilddateien wiederholen und fachliche Auffälligkeiten beheben.
 - [x] **3. Vollständige Sicherung und Wiederherstellung** – Vollbackup Version 2 mit allen Profilen, Originalbytes und Volltexten, validiertem Import und Legacy-Kompatibilität; 74 Tests sowie Zwei-Browser-Export-/Import-Test erfolgreich. Bereinigung verwaister Altdateien folgt in Schritt 4.
-- [ ] **4. Datenverlustrisiken beheben** – mehrere Tabs, Import, Profillöschung und Offline-Nutzung prüfen.
+- [x] **4. Datenverlustrisiken beheben** – explizite Tab-Konflikte mit Reload-Sicherung und Dokument-Sperre, Mutations-/Profillöschschutz, Import-Cleanup sowie Offline-Nachweis; 81 Tests, Typecheck, Lint, Build, Audit und Chromium-Läufe auf den Ports 3170–3172 erfolgreich. Eigene Geräte bleiben in Schritt 5 offen.
 - [ ] **5. Eigene Geräte und PWA testen** – Installation, Offline-Start, Audio, Tastatur und Darstellung.
 - [ ] **6. Eigene BWL-Inhalte stichprobenartig prüfen** – Inhalte und automatisch zugeordnete Lernschemata fachlich kontrollieren.
 - [ ] **7. Vertriebsweg für Freunde entscheiden** – jeweilige lokale Installation oder gemeinsame gehostete Instanz.
