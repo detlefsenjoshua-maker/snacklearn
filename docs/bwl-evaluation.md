@@ -4,6 +4,16 @@
 
 **Noch nicht fachlich freigegeben.** Die bisherigen Tests prüfen Datenverträge, Algorithmen und die Geometrie des Break-even-Diagramms. Sie belegen keine inhaltliche Richtigkeit, Didaktik oder Prüfungsnähe der BWL-Inhalte. Ein Review durch eine fachlich qualifizierte Person steht aus.
 
+## ISA-Kursumfang – Nutzerentscheidung, kein Fachreview
+
+Für den Kurs **International Standards of Auditing** sind nach der Nutzerentscheidung **21 der 24 bereitgestellten Dateien** maßgeblich:
+
+- `3_Exam_jan_2026 v1 correction.pdf` und `4_Exam_jan_2026 v2 correction.pdf` enthalten Microeconomics und gehören nicht zum ISA-Kurs.
+- Die beiden „new audit report“-PPTX-Dateien haben identische extrahierte Texte; ausschließlich die 2023-Version ist maßgeblich.
+- Die übrigen elf PPTX-, sechs PDF- und vier DOCX-Dateien bilden den vorgesehenen Kursumfang. Die Originaldateien werden nicht gelöscht oder verändert.
+
+Diese Abgrenzung klärt nur den Kursumfang. Inhaltliche Richtigkeit, Didaktik, OCR-Qualität und Lernschemata bleiben Teil des offenen Fachreviews in Roadmap 6.
+
 ## Zu prüfender Bestand
 
 - lokale Schemata zu Lernkreislauf, Materialfluss, Marketing-Mix und Break-even in `UnitDiagram`

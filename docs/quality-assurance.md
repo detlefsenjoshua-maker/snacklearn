@@ -55,7 +55,7 @@ Ein temporärer `tsx`-Store-Test bestätigte zusätzlich, dass das Melden eines 
 - Der Lauf deckte zwei reale Verarbeitungsfehler auf: JBIG2-Scans wurden ohne die pdf.js-WASM-Decoder leer gerendert, und DOCX wurde nicht akzeptiert. Außerdem korrigieren die XML-Änderungen verlorene Satzzeichen und Leerzeichen in Office-Text-Runs.
 - Ein zweiter Lauf auf Port 3175 stellt alle 24 Dokumente in einem leeren Browserprofil mit identischen Hashes und Volltexten wieder her. DOCX-Original und TXT-Download, OCR-Volltext, eine manuell aus `Risk assessment exercise.docx` erstellte Einheit mit Quiz und Karte, ein Quiz mit 100 %, Abschluss, Reload-Persistenz und ein abschließendes Vollbackup sind erfolgreich.
 - Tesseract meldet beim 36-seitigen KPR-Scan zwei Warnungen zu winzigen Zeilen. Der Scan liefert dennoch 48.356 Zeichen; OCR-Ergebnisse bleiben vor fachlicher Verwendung zu prüfen.
-- Fachlich offen sind zwei Kursentscheidungen: `3_Exam_jan_2026 v1 correction.pdf` und `4_Exam_jan_2026 v2 correction.pdf` enthalten **Microeconomics**, und die beiden PPTX-Dateien `16 Nov 2022 new audit report` sowie `16 Nov 2023 new audit report` haben identische extrahierte Texte. Es wurden keine Nutzerdaten gelöscht; Roadmap 2b bleibt bis zur Klärung dieses Kursumfangs offen.
+- Der Kursumfang ist durch die Nutzerentscheidung geklärt: Die zwei Microeconomics-Prüfungs-PDFs gehören nicht zum ISA-Kurs; von den zwei textidentischen „new audit report“-PPTX-Dateien ist die 2023-Version maßgeblich. Damit sind **21 der 24 Dateien** für den Kurs vorgesehen. Die Originaldateien bleiben unverändert; das vollständige Fachreview bleibt in Roadmap 6 offen.
 
 ## HTTP-Smoke-Tests
 

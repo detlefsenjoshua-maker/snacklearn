@@ -48,7 +48,7 @@
 - Alle 24 bereitgestellten Dateien (12 PPTX, 8 PDF, 4 DOCX) werden im produktiven Chromium-Lauf gemeinsam verarbeitet; Original-Hashes, Volltexte, Reload-Persistenz und Vollbackup werden abgeglichen.
 - Der sechsseitige JBIG2-Isuzu-Scan liefert nach der WASM-Korrektur 9.756 OCR-Zeichen; der 36-seitige KPR-Scan liefert 48.356 Zeichen mit zwei Tesseract-Warnungen zu winzigen Zeilen.
 - Die vier DOCX-Dateien werden mit ihren Absätzen, Tabellen, Run-Leerzeichen und numerischen Satzzeichen gelesen. Wiederherstellung, Original-/TXT-Download und ein manueller Lernworkflow mit einer eigenen DOCX-Unterlage sind erfolgreich.
-- Zwei Prüfungs-PDFs enthalten Microeconomics statt Auditing; zwei „new audit report“-PPTX-Dateien haben identische extrahierte Texte. Diese inhaltlichen Kursfragen sind nicht durch einen technischen Erfolg stillschweigend als geklärt zu behandeln.
+- Der Kursumfang ist entschieden: Zwei Microeconomics-Prüfungs-PDFs und die ältere der zwei textidentischen „new audit report“-PPTX-Dateien sind nicht maßgeblich; die 2023-Version bleibt. Somit sind 21 Dateien für den ISA-Kurs vorgesehen, ohne die Originaldateien zu verändern. Das vollständige Fachreview bleibt offen.
 
 ## Export, Import und Cloud-Grenze
 
