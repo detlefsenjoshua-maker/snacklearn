@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useAppStore } from "@/lib/store";
 
 export function ProfileSwitcher() {
-  const { profiles, activeProfileId, files, switchProfile } = useAppStore();
+  const { profiles, activeProfileId, files, syncConflict, profileMutationPending, switchProfile } = useAppStore();
   const [error, setError] = useState<string | null>(null);
-  const processing = files.some((file) => file.status === "processing");
+  const processing = Boolean(syncConflict) || profileMutationPending || files.some((file) => file.status === "processing");
 
   const changeProfile = (id: string) => {
     const switched = switchProfile(id);

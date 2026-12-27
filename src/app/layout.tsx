@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { RouteTitle } from "@/components/layout/RouteTitle";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { PwaInstallPrompt } from "@/components/pwa/PwaInstallPrompt";
+import { StoreSync } from "@/components/StoreSync";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Navbar />
         <PwaInstallPrompt />
+        <StoreSync />
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
           {children}
         </main>

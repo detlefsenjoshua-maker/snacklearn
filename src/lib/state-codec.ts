@@ -280,6 +280,16 @@ export function isAppState(value: unknown): value is AppState {
   );
 }
 
+export function parsePersistedAppState(input: string): AppState | null {
+  try {
+    const envelope = JSON.parse(input) as unknown;
+    if (isRecord(envelope) && isAppState(envelope.state)) return envelope.state;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function serializeAppState(state: AppState): string {
   const envelope: AppStateExport = {
     version: STATE_EXPORT_VERSION,

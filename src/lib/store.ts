@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type {
   AppState,
   CalendarEvent,
@@ -18,14 +18,55 @@ import type {
 import { scheduleReview, type RecallRating } from "./spaced-repetition";
 import { materializeCourse, type GeneratedCourseDraft } from "./course-generation";
 import { recalculateSubjectProgress } from "./learning-progress";
-import { deleteDocument } from "./documents/document-storage";
+import { deleteDocument, getDocument, hasDocumentConflict, saveDocument } from "./documents/document-storage";
+import { comparableAppState, dataEqual, SYNC_CONFLICT_SESSION_KEY } from "./sync";
+
+let persistenceSuspended = false;
+
+function withoutPersistence(update: () => void): void {
+  persistenceSuspended = true;
+  try {
+    update();
+  } finally {
+    persistenceSuspended = false;
+  }
+}
+
+function preserveConflictSnapshot(local: AppState, incoming: AppState): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage?.setItem(
+      SYNC_CONFLICT_SESSION_KEY,
+      JSON.stringify({
+        local: comparableAppState(local),
+        incoming: comparableAppState(incoming),
+      })
+    );
+  } catch {
+    return;
+  }
+}
+
+function clearConflictSnapshot(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage?.removeItem(SYNC_CONFLICT_SESSION_KEY);
+  } catch {
+    return;
+  }
+}
 
 interface AppStore extends AppState {
   quizAttempts: QuizAttempt[];
   profiles: LearnerProfile[];
   activeProfileId: string;
   profileData: Record<string, ProfileData>;
+  syncConflict: { state: AppState } | null;
+  profileMutationPending: boolean;
   replaceState: (state: AppState) => void;
+  reportExternalState: (state: AppState) => void;
+  restoreSyncConflict: (local: AppState, incoming: AppState) => void;
+  resolveSyncConflict: (choice: "load" | "keep") => boolean;
   addProfile: (profile: Pick<LearnerProfile, "name" | "kind" | "color">) => boolean;
   switchProfile: (id: string) => boolean;
   removeProfile: (id: string) => Promise<boolean>;
@@ -162,12 +203,27 @@ function normalizeState(
 }
 
 function isProcessing(state: AppStore): boolean {
-  return state.files.some((file) => file.status === "processing");
+  return Boolean(
+    state.syncConflict ||
+    state.profileMutationPending ||
+    state.files.some((file) => file.status === "processing")
+  );
 }
 
 export const useAppStore = create<AppStore>()(
   persist(
-    (set, get) => ({
+    (persistSet, get) => {
+      const set = (
+        partial: AppStore | Partial<AppStore> | ((state: AppStore) => AppStore | Partial<AppStore>)
+      ) => {
+        if (get().syncConflict || get().profileMutationPending) return;
+        persistSet(partial as Partial<AppStore>);
+      };
+      const setTransient = (state: Partial<AppStore>) => {
+        withoutPersistence(() => persistSet(state));
+      };
+
+      return {
       subjects: defaultSubjects,
       units: [],
       questions: [],
@@ -181,8 +237,82 @@ export const useAppStore = create<AppStore>()(
       profiles: [defaultProfile],
       activeProfileId: DEFAULT_PROFILE_ID,
       profileData: {},
+      syncConflict: null,
+      profileMutationPending: false,
 
-      replaceState: (state) => set(() => normalizeState(state)),
+      replaceState: (state) => {
+        clearConflictSnapshot();
+        persistSet(() => ({
+          ...normalizeState(state),
+          syncConflict: null,
+          profileMutationPending: false,
+        }));
+      },
+
+      reportExternalState: (incoming) => {
+        const current = get();
+        const normalized = normalizeState(incoming);
+        if (dataEqual(comparableAppState(current), comparableAppState(normalized))) {
+          if (current.syncConflict) {
+            clearConflictSnapshot();
+            setTransient({ syncConflict: null });
+          }
+          return;
+        }
+        if (
+          current.syncConflict &&
+          dataEqual(comparableAppState(current.syncConflict.state), comparableAppState(normalized))
+        ) {
+          return;
+        }
+        preserveConflictSnapshot(current, normalized);
+        setTransient({ syncConflict: { state: normalized } });
+      },
+
+      restoreSyncConflict: (local, incoming) => {
+        const normalizedLocal = normalizeState(local);
+        const normalizedIncoming = normalizeState(incoming);
+        if (dataEqual(comparableAppState(normalizedLocal), comparableAppState(normalizedIncoming))) {
+          clearConflictSnapshot();
+          return;
+        }
+        preserveConflictSnapshot(normalizedLocal, normalizedIncoming);
+        withoutPersistence(() => persistSet(() => ({
+          ...normalizedLocal,
+          syncConflict: { state: normalizedIncoming },
+          profileMutationPending: false,
+        })));
+      },
+
+      resolveSyncConflict: (choice) => {
+        const current = get();
+        const conflict = current.syncConflict;
+        if (!conflict || current.profileMutationPending) return false;
+        if (choice === "load") {
+          persistSet(() => ({
+            ...normalizeState(conflict.state),
+            syncConflict: null,
+            profileMutationPending: false,
+          }));
+          clearConflictSnapshot();
+          return true;
+        }
+        if (hasDocumentConflict(current, conflict.state)) return false;
+        persistSet({
+          files: current.files.map((file) =>
+            file.status === "processing"
+              ? {
+                  ...file,
+                  status: "error",
+                  errorMessage: "Die Verarbeitung wurde durch einen Tab-Konflikt unterbrochen. Bitte lade die Datei erneut hoch.",
+                }
+              : file
+          ),
+          syncConflict: null,
+        });
+        clearConflictSnapshot();
+        return true;
+      },
 
       addProfile: (input) => {
         const state = get();
@@ -211,6 +341,7 @@ export const useAppStore = create<AppStore>()(
 
       switchProfile: (id) => {
         const state = get();
+        if (state.syncConflict || state.profileMutationPending) return false;
         if (id === state.activeProfileId) return true;
         const target = Object.hasOwn(state.profileData, id) ? state.profileData[id] : undefined;
         if (!target || !state.profiles.some((profile) => profile.id === id) || isProcessing(state)) {
@@ -243,16 +374,50 @@ export const useAppStore = create<AppStore>()(
         ) {
           return false;
         }
-        await Promise.all(target.files.map((file) => deleteDocument(file.id, id)));
-        const current = get();
-        if (id === current.activeProfileId || !Object.hasOwn(current.profileData, id)) return false;
-        const profileData = { ...current.profileData };
-        delete profileData[id];
-        set({
-          profiles: current.profiles.filter((profile) => profile.id !== id),
-          profileData,
-        });
-        return true;
+        setTransient({ profileMutationPending: true });
+        const documents: {
+          id: string;
+          stored: Awaited<ReturnType<typeof getDocument>>;
+        }[] = [];
+        const restoreDocuments = () => Promise.all(
+          documents.map(({ id: documentId, stored }) =>
+            stored
+              ? saveDocument(documentId, stored.file, stored.text, id, stored.updatedAt)
+              : Promise.resolve()
+          )
+        );
+        try {
+          documents.push(...await Promise.all(
+            target.files.map(async (file) => ({
+              id: file.id,
+              stored: await getDocument(file.id, id),
+            }))
+          ));
+          await Promise.all(target.files.map((file) => deleteDocument(file.id, id)));
+          const current = get();
+          if (
+            current.syncConflict ||
+            id === current.activeProfileId ||
+            !Object.hasOwn(current.profileData, id) ||
+            !current.profiles.some((profile) => profile.id === id)
+          ) {
+            await restoreDocuments();
+            return false;
+          }
+          const profileData = { ...current.profileData };
+          delete profileData[id];
+          persistSet({
+            profiles: current.profiles.filter((profile) => profile.id !== id),
+            profileData,
+            profileMutationPending: false,
+          });
+          return true;
+        } catch (error) {
+          await restoreDocuments();
+          throw error;
+        } finally {
+          if (get().profileMutationPending) setTransient({ profileMutationPending: false });
+        }
       },
 
       addSubject: (subject) =>
@@ -436,6 +601,7 @@ export const useAppStore = create<AppStore>()(
         })),
 
       addFile: (file) => {
+        if (get().syncConflict || get().profileMutationPending) return "";
         const id = uid();
         set((state) => ({
           files: [
@@ -467,7 +633,18 @@ export const useAppStore = create<AppStore>()(
 
       setPreferredUnitDuration: (duration) =>
         set({ preferredUnitDuration: duration }),
-    }),
-    { name: "snacklearn-storage" }
+      };
+    },
+    {
+      name: "snacklearn-storage",
+      storage: createJSONStorage(() => ({
+        getItem: (name) => window.localStorage.getItem(name),
+        setItem: (name, value) => {
+          if (!persistenceSuspended) window.localStorage.setItem(name, value);
+        },
+        removeItem: (name) => window.localStorage.removeItem(name),
+      })),
+      partialize: (state) => comparableAppState(state),
+    }
   )
 );

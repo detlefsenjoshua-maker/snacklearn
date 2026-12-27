@@ -17,7 +17,7 @@ Originaldateien und Volltexte verwenden profilbezogene IndexedDB-Schlüssel. Fü
 - Das Löschen eines inaktiven Profils löscht auch dessen gespeicherte Originaldateien und Volltexte.
 - Vollbackups Version 2 enthalten Originaldateien und vollständige Volltexte für aktive und inaktive Profile. Ältere Metadaten-Exporte Version 1 enthalten weiterhin nur Metadaten und Textvorschauen. Details stehen in `docs/full-backup.md`.
 
-Während eine Datei verarbeitet wird, sind Profilwechsel, das Anlegen oder Löschen von Profilen sowie Backup-Export und -Import gesperrt. Asynchrone Upload-Ergebnisse prüfen zusätzlich Profil-ID und Dateizuordnung, bevor sie gespeichert werden.
+Während eine Datei verarbeitet wird, sind Profilwechsel, das Anlegen oder Löschen von Profilen sowie Backup-Export und -Import gesperrt. Dasselbe gilt während einer asynchronen Profillöschung und bei einem ungelösten Tab-Konflikt. Die Löschung sichert vorhandene Dokumentdatensätze vor dem Löschen und stellt sie wieder her, falls währenddessen ein Konflikt auftritt. Asynchrone Upload-Ergebnisse prüfen zusätzlich Profil-ID, Dateizuordnung und Konfliktstatus, bevor sie gespeichert werden. Bei Dokument-Konflikten ist das Behalten der eigenen Version gesperrt, damit keine veralteten Metadaten mit veränderten Originaldateien verknüpft werden.
 
 ## Grenzen
 
@@ -32,4 +32,5 @@ Echte Zahlungen, Abos und Enterprise-Verträge sind nicht Bestandteil dieses Sch
 - Temporärer `tsx`-Integrationstest am echten Store: Legacy-Standardprofil, getrennte Sitzungen/Dateien/Ziele, Persistenz, Upload-Sperre, Schutz des aktiven Profils und Dokumentlöschung erfolgreich.
 - Temporärer `tsx`-Importtest: aktive und inaktive Dokument-Namespaces werden getrennt wieder verknüpft; ein fehlendes Kinddokument verändert nicht das lokale Dokument.
 - Loopback-Smoke-Test: `/` und `/einstellungen` mit HTTP 200; Profilauswahl und Profilverwaltung im gerenderten HTML nachgewiesen.
+- Chromium-Läufe auf den Ports 3170 und 3171: Profilübersicht und Upload-Sperre bei Tab-Konflikten, Dokument-Konfliktsperre sowie tatsächliche Dokumentlöschung bei der Profillöschung; der `tsx`-Store-Test prüfte zusätzlich die Wiederherstellung nach einem Löschkonflikt.
 - Keine Prüfung mit eigenen Nutzerdateien, Screenreadern oder einem produktiven Supabase-Projekt. Synthetische Chromium-Profil- und Backup-Tests sind in `docs/full-backup.md` dokumentiert.

@@ -6,6 +6,8 @@ import { UploadCloud } from "lucide-react";
 import {
   DOCUMENT_PREVIEW_CHARACTERS,
   deleteDocument,
+  getDocument,
+  hasDocumentReference,
   saveDocument,
 } from "@/lib/documents/document-storage";
 import { processDocumentFile } from "@/lib/documents/process";
@@ -34,7 +36,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function DropZone() {
-  const { subjects, files, activeProfileId, addFile, updateFileResult, removeFile } = useAppStore();
+  const { subjects, files, activeProfileId, syncConflict, profileMutationPending, addFile, updateFileResult, removeFile } = useAppStore();
   const [subjectId, setSubjectId] = useState("");
   const [removeError, setRemoveError] = useState<string | null>(null);
 
@@ -85,11 +87,14 @@ export function DropZone() {
           status: "processing",
           kind,
         });
+        if (!id) continue;
 
         void processDocumentFile(file, kind)
           .then(async (result) => {
             const current = useAppStore.getState();
             if (
+              current.syncConflict ||
+              current.profileMutationPending ||
               current.activeProfileId !== profileId ||
               !current.files.some((item) => item.id === id)
             ) {
@@ -98,10 +103,15 @@ export function DropZone() {
             const textStorage = await saveDocument(id, file, result.extractedText, profileId);
             const afterSave = useAppStore.getState();
             if (
+              afterSave.syncConflict ||
+              afterSave.profileMutationPending ||
               afterSave.activeProfileId !== profileId ||
               !afterSave.files.some((item) => item.id === id)
             ) {
-              await deleteDocument(id, profileId);
+              const referencedByIncoming = afterSave.syncConflict
+                ? hasDocumentReference(afterSave.syncConflict.state, id, profileId)
+                : false;
+              if (!referencedByIncoming) await deleteDocument(id, profileId);
               return;
             }
             updateFileResult(id, {
@@ -130,8 +140,18 @@ export function DropZone() {
   const handleRemove = useCallback(
     async (id: string) => {
       setRemoveError(null);
+      const current = useAppStore.getState();
+      if (current.syncConflict || current.profileMutationPending) return;
       try {
+        const stored = await getDocument(id, activeProfileId);
         await deleteDocument(id, activeProfileId);
+        const afterDelete = useAppStore.getState();
+        if (afterDelete.syncConflict || afterDelete.profileMutationPending) {
+          if (stored) {
+            await saveDocument(id, stored.file, stored.text, activeProfileId, stored.updatedAt);
+          }
+          return;
+        }
         removeFile(id);
       } catch (error) {
         setRemoveError(errorMessage(error));
@@ -144,6 +164,7 @@ export function DropZone() {
     onDrop,
     accept: ACCEPTED_TYPES,
     maxSize: MAX_FILE_BYTES,
+    disabled: Boolean(syncConflict) || profileMutationPending,
   });
 
   return (

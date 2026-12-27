@@ -8,11 +8,15 @@ import {
   restoreAppStateFile,
 } from "@/lib/persistence";
 import { useAppStore } from "@/lib/store";
+import { comparableAppState } from "@/lib/sync";
+import { cleanupUnreferencedDocuments } from "@/lib/documents/document-storage";
 
 export function DataTransfer() {
   const inputRef = useRef<HTMLInputElement>(null);
   const replaceState = useAppStore((state) => state.replaceState);
   const processing = useAppStore((state) =>
+    Boolean(state.syncConflict) ||
+    state.profileMutationPending ||
     state.files.some((file) => file.status === "processing") ||
     Object.values(state.profileData).some((data) =>
       data.files.some((file) => file.status === "processing")
@@ -29,7 +33,7 @@ export function DataTransfer() {
     setMessage(null);
     setError(null);
     try {
-      await downloadFullBackup(useAppStore.getState());
+      await downloadFullBackup(comparableAppState(useAppStore.getState()));
       setMessage("Vollbackup mit allen Profilen, Originaldateien und Volltexten wurde exportiert.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Der Export konnte nicht erstellt werden.");
@@ -56,7 +60,16 @@ export function DataTransfer() {
       );
       if (confirmed) {
         const restored = await restoreAppStateFile(file);
+        const previousState = comparableAppState(useAppStore.getState());
         replaceState(restored.state);
+        try {
+          await cleanupUnreferencedDocuments(
+            previousState,
+            comparableAppState(useAppStore.getState())
+          );
+        } catch {
+          setError("Der Import war erfolgreich, aber nicht mehr benötigte alte Dokumentdaten konnten nicht vollständig entfernt werden.");
+        }
         setMessage(
           restored.backupKind === "full"
             ? `Vollbackup importiert: ${restored.restoredDocuments} Dokument(e) mit Original und Volltext wiederhergestellt.`
@@ -83,7 +96,9 @@ export function DataTransfer() {
       <p className="mt-2 text-sm leading-relaxed text-zinc-500">
         Das Vollbackup enthält alle Profile, Originaldateien und vollständigen
         Volltexte. Ältere Metadaten-Backups bleiben importierbar, enthalten aber
-        nur Textvorschauen. Export und Import sind während der Dateiverarbeitung gesperrt.
+        nur Textvorschauen. Export und Import sind während der Dateiverarbeitung,
+        Profiländerung oder bei einem ungelösten Tab-Konflikt gesperrt. Beim Import
+        werden nicht mehr referenzierte alte Dokumentdaten entfernt.
         Die JSON-Datei ist nicht verschlüsselt; bewahre sie sicher auf.
       </p>
 
@@ -91,7 +106,7 @@ export function DataTransfer() {
         <button
           type="button"
           disabled={busy}
-          title={processing ? "Export nach Abschluss der Dateiverarbeitung möglich" : undefined}
+          title={processing ? "Export nach Abschluss der Verarbeitung und Konfliktklärung möglich" : undefined}
           onClick={() => void handleExport()}
           className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-500 disabled:opacity-50"
         >
@@ -101,7 +116,7 @@ export function DataTransfer() {
         <button
           type="button"
           disabled={busy}
-          title={processing ? "Import nach Abschluss der Dateiverarbeitung möglich" : undefined}
+          title={processing ? "Import nach Abschluss der Verarbeitung und Konfliktklärung möglich" : undefined}
           onClick={() => inputRef.current?.click()}
           className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
         >

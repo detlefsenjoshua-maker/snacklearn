@@ -28,16 +28,17 @@ Die JSON-Datei ist **nicht verschlüsselt**. Base64 ist nur eine Kodierung und v
 - gültige Base64-Daten und übereinstimmende Bytegrößen,
 - Übereinstimmung von Dateiname und Bytegröße zwischen Metadaten und Dokument.
 
-Erst nach der ausdrücklichen Bestätigung schreibt `restoreFullBackup` die Originalbytes und Volltexte mit `saveDocument` in die profilbezogenen Namespaces und erhält `updatedAt`. Danach ersetzt die Oberfläche den Zustand. Ein korruptes Backup wird vor der Bestätigung und vor Schreibzugriffen abgelehnt.
+Erst nach der ausdrücklichen Bestätigung schreibt `restoreFullBackup` die Originalbytes und Volltexte mit `saveDocument` in die profilbezogenen Namespaces und erhält `updatedAt`. Danach ersetzt die Oberfläche den Zustand. `cleanupUnreferencedDocuments` vergleicht anschließend die alten und neuen Dokumentreferenzen und löscht nur nicht mehr benötigte alte Datensätze; ein Bereinigungsfehler wird separat gemeldet, ohne den erfolgreichen Import rückgängig zu machen. Ein korruptes Backup wird vor der Bestätigung und vor Schreibzugriffen abgelehnt.
 
-## Grenzen und Schritt 4
+## Grenzen
 
-- Der Import ersetzt den Zustand, räumt aber noch nicht alle durch den Ersatz verwaisten alten IndexedDB-Datensätze auf. Diese Bereinigung und weitere Konkurrenzfälle sind Teil von Schritt 4.
 - Es gibt keine inkrementellen Backups, keine Verschlüsselung und keine automatische externe Ablage.
+- Import und Profillöschung sind während Verarbeitungen, Profilmutationen und ungelösten Tab-Konflikten gesperrt. Bei einem Dokument-Konflikt in einem anderen Tab ist „Eigene Version behalten“ gesperrt, damit keine alten Metadaten mit veränderten oder gelöschten Originaldateien verknüpft werden.
 - Der Nachweis verwendet synthetische Dateien, nicht die späteren eigenen Unterlagen.
 
 ## Verification
 
-- `npm run test`: 74 Tests, einschließlich binärer Base64-Roundtrips über Chunk-Grenzen, aktiver und inaktiver Profile, Preview-only-Dateien, fehlender/doppelter/verwaister Dokumente, ungültiger Base64-Daten sowie abweichender Bytegrößen und Metadaten.
+- `npm run test`: 81 Tests insgesamt, einschließlich binärer Base64-Roundtrips über Chunk-Grenzen, aktiver und inaktiver Profile, Preview-only-Dateien, fehlender/doppelter/verwaister Dokumente, ungültiger Base64-Daten, abweichender Bytegrößen und Metadaten sowie Dokumentbereinigung und Dokument-Konflikten.
 - Temporärer `tsx`-Legacy-Integrationstest: bisherige Profil-Namespaces und Metadaten-Import bleiben funktionsfähig.
 - Echter Chromium-E2E-Lauf auf `127.0.0.1:3166`: Export mit aktivem und inaktivem Kindprofil, Import in ein leeres Browserprofil, Volltext über die 5.000-Zeichen-Vorschau hinaus, inhaltsgleicher Original-Download in beiden Profilen, Legacy-Import mit zwei sichtbaren fehlenden Dokumenten und Ablehnung eines korrupten Backups vor der Bestätigung. Keine Seitenfehler.
+- Chromium-Lauf auf `127.0.0.1:3171`: Export ohne transiente Store-Felder, tatsächliche Löschung eines verwaisten IndexedDB-Dokuments nach Import und Löschung des profilbezogenen Dokuments bei der Profillöschung. Keine Seiten- oder Konsolenfehler.

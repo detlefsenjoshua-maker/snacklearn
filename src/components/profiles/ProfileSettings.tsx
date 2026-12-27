@@ -20,6 +20,8 @@ export function ProfileSettings() {
     files,
     dailyGoalMinutes,
     preferredUnitDuration,
+    syncConflict,
+    profileMutationPending,
     addProfile,
     removeProfile,
     setDailyGoal,
@@ -30,7 +32,7 @@ export function ProfileSettings() {
   const [color, setColor] = useState<SubjectColor>("blue");
   const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
-  const processing = files.some((file) => file.status === "processing");
+  const processing = Boolean(syncConflict) || profileMutationPending || files.some((file) => file.status === "processing");
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

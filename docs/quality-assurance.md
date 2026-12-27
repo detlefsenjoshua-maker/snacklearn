@@ -2,10 +2,11 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **74 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **81 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
-- Dokumentvalidierung, Text-/PPTX-Verarbeitung, profilbezogene Dokumentenspeicher und validierte Vollbackups mit Originalbytes und Volltexten
+- Dokumentvalidierung, Text-/PPTX-Verarbeitung, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
+- Validierte Storage-Events, tabübergreifender Datenvergleich und Dokument-Konflikterkennung
 - Kursvertrag, deterministischer Fake-Provider, atomare Materialisierung und validierte manuelle Quizfragen
 - Lernfortschritt, aktive Zeit, sekündlich aktualisierte Fälligkeit, Snack Hop, Klausurplanung und Lernmedien
 - Tarif-Features, Verfügbarkeit und Limits
@@ -43,6 +44,10 @@ Ein temporär unter `/tmp` installiertes Playwright mit Chromium führte einen p
 Der Lauf meldete keine `pageerror`- oder Konsolenfehler. Er deckte zwei echte Fehler auf, die anschließend behoben wurden: manuelle Quizfragen fehlten vollständig, und `useNow` ließ frisch fällige Karten bis zum Reload unsichtbar. Außerdem wurde das von Chromium beanstandete `browsing-topics`-Permission entfernt. Es wurden keine eigenen Nutzerunterlagen, weitere Browser-Engines, hörbare Audioausgabe oder physische Geräte getestet.
 
 Ein zweiter Chromium-Lauf auf Port 3166 prüfte Vollbackups über zwei getrennte Browserprofile: Export mit aktivem und inaktivem Kindprofil, Import in ein leeres Profil, Volltext über die Preview-Grenze hinaus, inhaltsgleiche Original-Downloads, Legacy-Import und Ablehnung eines korrupten Backups vor der Bestätigung. Details stehen in `docs/full-backup.md`.
+
+Die Schritt-4-Läufe auf den Ports 3170 bis 3172 prüften zwei Tabs desselben Browserprofils, inerten Hauptinhalt und Upload-Sperre bei Konflikten, die Wiederherstellung des eigenen Konfliktstands nach einem Reload, explizites Laden/Behalten ohne stilles Last-Write-Wins sowie die Sperre von „Behalten“ bei Dokument-Konflikten. Weitere Läufe bestätigten die tatsächliche IndexedDB-Bereinigung nach Import und Profillöschung, Exporte ohne transiente Store-Felder sowie Offline-Reload, manuelle Einheit, TXT-Upload und Vollbackup mit Originalbytes. `/api/*` blieb aus allen Caches ausgeschlossen. Alle drei Läufe endeten ohne Seitenfehler; die Konflikt- und Bereinigungsläufe meldeten auch keine Konsolenfehler.
+
+Ein temporärer `tsx`-Store-Test bestätigte zusätzlich, dass das Melden eines Konflikts nicht selbst localStorage überschreibt, transiente Felder nicht persistiert werden, Mutationen während Konflikten und Profillöschung blockiert sind und Dokumente nach einem Löschkonflikt wiederhergestellt werden.
 
 ## HTTP-Smoke-Tests
 

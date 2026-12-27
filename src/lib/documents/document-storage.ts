@@ -1,4 +1,4 @@
-import type { DocumentStorageKind } from "../types";
+import type { AppState, DocumentStorageKind, UploadedFile } from "../types";
 
 const DATABASE_NAME = "snacklearn-documents";
 const DATABASE_VERSION = 1;
@@ -110,4 +110,103 @@ export async function deleteDocument(id: string, profileId = "local"): Promise<v
   memoryDocuments.delete(key);
   if (typeof indexedDB === "undefined") return;
   await runRequest("readwrite", (store) => store.delete(key));
+}
+
+interface DocumentReference {
+  id: string;
+  profileId: string;
+  file: UploadedFile;
+}
+
+function needsStoredDocument(file: UploadedFile): boolean {
+  return Boolean(
+    file.originalFileAvailable ||
+    file.textStorage === "indexeddb" ||
+    file.textStorage === "memory"
+  );
+}
+
+function documentReferences(state: AppState): DocumentReference[] {
+  return [
+    {
+      profileId: state.activeProfileId ?? "local",
+      files: state.files,
+    },
+    ...Object.entries(state.profileData ?? {}).map(([profileId, data]) => ({
+      profileId,
+      files: data.files,
+    })),
+  ].flatMap((group) =>
+    group.files.map((file) => ({ id: file.id, profileId: group.profileId, file }))
+  );
+}
+
+export function hasDocumentReference(
+  state: AppState,
+  id: string,
+  profileId: string
+): boolean {
+  return documentReferences(state).some(
+    (reference) => reference.id === id && reference.profileId === profileId
+  );
+}
+
+function documentSignature(state: AppState): Map<string, string> {
+  return new Map(
+    documentReferences(state).map((reference) => {
+      const file = reference.file;
+      return [
+        documentStorageKey(reference.id, reference.profileId),
+        JSON.stringify([
+          file.name,
+          file.type,
+          file.size,
+          file.uploadedAt,
+          file.status,
+          file.subjectId ?? null,
+          file.kind ?? null,
+          file.extractedText ?? null,
+          file.pageCount ?? null,
+          file.textTruncated ?? null,
+          file.textStorage ?? null,
+          file.originalFileAvailable ?? null,
+          file.errorMessage ?? null,
+        ]),
+      ];
+    })
+  );
+}
+
+export function hasDocumentConflict(left: AppState, right: AppState): boolean {
+  const leftDocuments = documentSignature(left);
+  const rightDocuments = documentSignature(right);
+  return (
+    leftDocuments.size !== rightDocuments.size ||
+    [...leftDocuments].some(([key, signature]) => rightDocuments.get(key) !== signature)
+  );
+}
+
+export async function cleanupUnreferencedDocuments(
+  previousState: AppState,
+  nextState: AppState
+): Promise<number> {
+  const retained = new Set(
+    documentReferences(nextState)
+      .filter((reference) => needsStoredDocument(reference.file))
+      .map((reference) => documentStorageKey(reference.id, reference.profileId))
+  );
+  const obsolete = new Map(
+    documentReferences(previousState)
+      .map((reference) => [
+        documentStorageKey(reference.id, reference.profileId),
+        reference,
+      ])
+  );
+  const removed = [...obsolete.values()].filter(
+    (reference) => !retained.has(documentStorageKey(reference.id, reference.profileId))
+  );
+  await Promise.all(
+    removed.map((reference) => deleteDocument(reference.id, reference.profileId))
+  );
+  return removed.length;
 }
