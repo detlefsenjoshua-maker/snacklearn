@@ -3,7 +3,7 @@
 ## Schritt 5a – implementiert
 
 - Drag & Drop und Dateiauswahl über `react-dropzone`.
-- Validierung von Dateiendung/MIME-Typ, leeren Dateien und einer Größe von maximal 15 MB.
+- Validierung der Dateiendung gegen eine Whitelist (PDF, PPTX, DOCX, TXT, MD, PNG, JPG, JPEG und WEBP), leerer Dateien und einer Größe von maximal 15 MB. Ein MIME-Typ allein öffnet keine Datei mit nicht erlaubter Endung. Ungültige Dateien werden vor Zustand und IndexedDB mit einem sichtbaren `role="alert"` abgelehnt und nicht in der Upload-Liste gespeichert; gültige Dateien aus gemischten Stapeln werden weiter verarbeitet.
 - PDF-Textextraktion mit `pdfjs-dist` im Legacy-Build. Die Bibliothek und der Worker werden erst bei der Verarbeitung geladen; Turbopack emittiert den Worker als statisches Asset.
 - Die PDF-Standardfonts liegen einschließlich ihrer Lizenzdateien unter `public/standard_fonts/`.
 - Die pdf.js-WASM-Decoder für JBIG2, JPX und weitere PDF-Bildformate liegen einschließlich Lizenzen unter `public/pdfjs/wasm/` und werden über `wasmUrl` auch im OCR-Fallback geladen. Dadurch rendern JBIG2-Scans nicht mehr als leere Seiten.
@@ -64,4 +64,4 @@ OCR-Ergebnisse sind wie bei jeder automatischen Texterkennung fehleranfällig un
 - Automatische Generierung von Lerneinheiten, Quizfragen und Wiederholungskarten aus dem Text.
 - Serverseitiger Objekt-Speicher und Cloud-Synchronisation.
 
-Dateien, die nicht verarbeitbare Formate haben, erhalten einen sichtbaren Fehlerstatus statt eines vorgetäuschten Erfolgs.
+Dateien mit nicht erlaubten Formaten, leere Dateien und Überschreitungen des Größenlimits werden nicht als Upload angenommen. Reine Ablehnungsmetadaten aus früheren Versionen werden beim Öffnen der Upload-Seite entfernt. Verarbeitungsfehler bei grundsätzlich erlaubten Formaten, beispielsweise ein defektes PDF, bleiben dagegen als sichtbarer Fehlerstatus erhalten.

@@ -33,6 +33,16 @@ test("Uploads und Import verwenden profilbezogene Dokumentenschlüssel", async (
   assert.match(store, /Object\.hasOwn\(state\.profileData, id\)/);
 });
 
+test("Upload verweigert ungültige Dateien vor Listenaufnahme und räumt alte Ablehnungsmetadaten auf", async () => {
+  const dropzone = await source("src/components/upload/DropZone.tsx");
+  assert.match(dropzone, /validateUploadFiles\(acceptedFiles\)/);
+  assert.match(dropzone, /Upload verweigert/);
+  assert.match(dropzone, /role="alert"/);
+  assert.match(dropzone, /visibleFiles\.map/);
+  assert.match(dropzone, /current\.files\.filter\(isRejectedUploadMetadata\)/);
+  assert.doesNotMatch(dropzone, /status: "error",\s+kind:/);
+});
+
 test("Persönliche Oberfläche blendet Tarife aus und erklärt den manuellen Workflow", async () => {
   const settings = await source("src/app/einstellungen/page.tsx");
   assert.doesNotMatch(settings, /PlanOverview/);

@@ -2,7 +2,7 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **88 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **91 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
 - Dokumentvalidierung, Text-/PPTX-/DOCX-Verarbeitung, lokale PDF-WASM-Decoder, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
@@ -56,6 +56,10 @@ Ein temporärer `tsx`-Store-Test bestätigte zusätzlich, dass das Melden eines 
 - Ein zweiter Lauf auf Port 3175 stellt alle 24 Dokumente in einem leeren Browserprofil mit identischen Hashes und Volltexten wieder her. DOCX-Original und TXT-Download, OCR-Volltext, eine manuell aus `Risk assessment exercise.docx` erstellte Einheit mit Quiz und Karte, ein Quiz mit 100 %, Abschluss, Reload-Persistenz und ein abschließendes Vollbackup sind erfolgreich.
 - Tesseract meldet beim 36-seitigen KPR-Scan zwei Warnungen zu winzigen Zeilen. Der Scan liefert dennoch 48.356 Zeichen; OCR-Ergebnisse bleiben vor fachlicher Verwendung zu prüfen.
 - Der Kursumfang ist durch die Nutzerentscheidung geklärt: Die zwei Microeconomics-Prüfungs-PDFs gehören nicht zum ISA-Kurs; von den zwei textidentischen „new audit report“-PPTX-Dateien ist die 2023-Version maßgeblich. Damit sind **21 der 24 Dateien** für den Kurs vorgesehen. Die Originaldateien bleiben unverändert; das vollständige Fachreview bleibt in Roadmap 6 offen.
+
+## Upload-Ablehnung – echter Browser-Test
+
+Auf Port 3178 wurden alte Ablehnungsmetadaten, reine ungültige Stapel und gemischte Stapel mit TXT, JS, leerer PDF, übergroßer PDF und alter PPT in Chromium und WebKit geprüft. Ungültige Dateien erzeugten einen sichtbaren `Upload verweigert`-Hinweis, aber weder Listeneinträge noch IndexedDB-Dokumente; alte reine Ablehnungsmetadaten wurden entfernt. Chromium speicherte und lud zusätzlich die gültige TXT-Datei sowie den Reload-Zustand fehlerfrei. Ein Verarbeitungsfehler einer erlaubten PDF blieb sichtbar. WebKit bestand die Ablehnungs- und Reload-Prüfungen, zeigte aber bereits bei einem direkten, nicht app-spezifischen Blob-Test seine Linux-IndexedDB-Grenze; der gültige Blobspeichertest bleibt deshalb für echtes Safari auf dem Mac offen.
 
 ## macOS-Vorprüfung – Roadmap 5
 

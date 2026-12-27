@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import {
@@ -12,18 +12,17 @@ import {
 } from "@/lib/documents/document-storage";
 import { processDocumentFile } from "@/lib/documents/process";
 import {
-  getDocumentKind,
+  getUploadRejectionReason,
+  isRejectedUploadMetadata,
   MAX_FILE_BYTES,
-  validateDocumentFile,
+  validateUploadFiles,
 } from "@/lib/documents/validation";
 import { useAppStore } from "@/lib/store";
-import type { DocumentKind } from "@/lib/types";
 import { UploadedFileItem } from "./UploadedFileItem";
 
 const ACCEPTED_TYPES = {
   "application/pdf": [".pdf"],
   "image/*": [".png", ".jpg", ".jpeg", ".webp"],
-  "application/vnd.ms-powerpoint": [".ppt"],
   "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
   "text/plain": [".txt"],
@@ -40,46 +39,33 @@ export function DropZone() {
   const { subjects, files, activeProfileId, syncConflict, profileMutationPending, addFile, updateFileResult, removeFile } = useAppStore();
   const [subjectId, setSubjectId] = useState("");
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [uploadRejections, setUploadRejections] = useState<string[]>([]);
+  const visibleFiles = files.filter((file) => !isRejectedUploadMetadata(file));
+
+  useEffect(() => {
+    const current = useAppStore.getState();
+    if (current.syncConflict || current.profileMutationPending) return;
+    for (const file of current.files.filter(isRejectedUploadMetadata)) {
+      current.removeFile(file.id);
+    }
+  }, [files, removeFile]);
 
   const onDrop = useCallback(
     (acceptedFiles: File[], rejections: FileRejection[]) => {
-      for (const rejection of rejections) {
-        const kind = getDocumentKind(rejection.file);
-        addFile({
-          name: rejection.file.name,
-          type: rejection.file.type || "application/octet-stream",
-          size: rejection.file.size,
-          subjectId: subjectId || undefined,
-          status: "error",
-          kind: kind ?? undefined,
-          errorMessage: rejection.errors
-            .map((error) => {
-              if (error.code === "file-too-large") return "Die Datei ist größer als 15 MB.";
-              if (error.code === "file-invalid-type") return "Dieses Dateiformat wird nicht unterstützt.";
-              return "Die Datei konnte nicht angenommen werden.";
-            })
-            .join(" "),
-        });
+      setUploadRejections([]);
+      const rejectionMessages = rejections.map((rejection) =>
+        `${rejection.file.name}: ${rejection.errors
+          .map((error) => getUploadRejectionReason(error.code))
+          .join(" ")}`
+      );
+      const validation = validateUploadFiles(acceptedFiles);
+      for (const rejection of validation.rejected) {
+        rejectionMessages.push(`${rejection.file.name}: ${rejection.reason}`);
       }
+      if (rejectionMessages.length > 0) setUploadRejections(rejectionMessages);
 
-      for (const file of acceptedFiles) {
+      for (const { file, kind } of validation.accepted) {
         const profileId = activeProfileId;
-        let kind: DocumentKind;
-        try {
-          kind = validateDocumentFile(file);
-        } catch (error) {
-          addFile({
-            name: file.name,
-            type: file.type || "application/octet-stream",
-            size: file.size,
-            subjectId: subjectId || undefined,
-            status: "error",
-            kind: getDocumentKind(file) ?? undefined,
-            errorMessage: errorMessage(error),
-          });
-          continue;
-        }
-
         const id = addFile({
           name: file.name,
           type: file.type || "application/octet-stream",
@@ -207,7 +193,7 @@ export function DropZone() {
           <>
             <p className="font-medium">VL- und Übungsfolien hierher ziehen</p>
             <p className="mt-1 text-sm text-zinc-500">
-              oder klicken zum Auswählen – PDF, TXT, MD, PPT, PPTX, DOCX, PNG, JPG; maximal 15 MB
+              oder klicken zum Auswählen – PDF, PPTX, DOCX, TXT, MD, PNG, JPG, JPEG, WEBP; maximal 15 MB
             </p>
             <p className="mt-2 text-xs text-zinc-400">
               Verarbeitung und Dokumentenablage erfolgen lokal. Es findet keine KI-Generierung statt.
@@ -216,19 +202,29 @@ export function DropZone() {
         )}
       </div>
 
+      {uploadRejections.length > 0 && (
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">
+          <p className="font-medium">Upload verweigert</p>
+          <p className="mt-1">Diese Dateien wurden nicht angenommen und nicht gespeichert:</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {uploadRejections.map((rejection) => <li key={rejection}>{rejection}</li>)}
+          </ul>
+        </div>
+      )}
+
       {removeError && (
         <p role="alert" className="text-sm text-rose-600">
           Datei konnte nicht entfernt werden: {removeError}
         </p>
       )}
 
-      {files.length > 0 && (
+      {visibleFiles.length > 0 && (
         <div>
           <h3 className="mb-3 text-sm font-semibold text-zinc-500">
             Hochgeladene Dateien
           </h3>
           <div className="space-y-2">
-            {files.map((file) => (
+            {visibleFiles.map((file) => (
               <UploadedFileItem
                 key={file.id}
                 file={file}

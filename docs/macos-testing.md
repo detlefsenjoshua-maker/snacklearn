@@ -49,7 +49,7 @@ In Safari und Chrome getrennt `http://127.0.0.1:3000` öffnen und einmal `/`, `/
 1. Die sechs Routen oben auch in der frisch installierten App online öffnen, damit deren Service Worker die benötigten Assets laden kann.
 2. Den Terminal-Server mit `Ctrl+C` stoppen. Das ist ein stärkerer Test als nur das Offline-Kästchen in den Entwicklerwerkzeugen.
 3. Die installierte App neu laden oder erneut öffnen. Erwartet werden die App-Navigation und zuvor gecachte Seiten ohne Server.
-4. Eine kurze manuelle Lerneinheit anlegen, die Seite neu laden und prüfen, ob sie erhalten bleibt. Danach unter **Einstellungen** ein Vollbackup exportieren.
+4. Eine kurze manuelle Lerneinheit anlegen, die Seite neu laden und prüfen, ob sie erhalten bleibt. Eine kleine TXT-Datei hochladen sowie Volltext und Original-Download kontrollieren. Danach unter **Einstellungen** ein Vollbackup exportieren.
 5. `/api/*` darf nicht aus dem Cache bedient werden; ohne produktive Supabase-Konfiguration ist die State-API erwartungsgemäß nicht verfügbar.
 6. Danach den Server mit `npm run start -- -H 127.0.0.1 -p 3000` wieder starten.
 
@@ -87,7 +87,7 @@ Die folgende Tabelle ausfüllen und Fehler mit Browser, Route und Reproduktionss
 | Chrome: Hinweis und Installation | Offen |
 | Installierte Apps: Standalone-Start | Offen |
 | Offline-Start nach Stoppen des Servers | Offen |
-| Offline-Einheit und Vollbackup | Offen |
+| Offline-Einheit, TXT-Upload/Download und Vollbackup | Offen |
 | Hörbares Vorlesen, Pause/Weiter/Stopp und Tempo | Offen |
 | Stimme und lokal/online-Kennzeichnung | Offen |
 | Skip-Link, Fokus und Lern-Tabs per Tastatur | Offen |
