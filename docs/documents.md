@@ -6,6 +6,7 @@
 - Validierung von Dateiendung/MIME-Typ, leeren Dateien und einer Größe von maximal 15 MB.
 - PDF-Textextraktion mit `pdfjs-dist` im Legacy-Build. Die Bibliothek und der Worker werden erst bei der Verarbeitung geladen; Turbopack emittiert den Worker als statisches Asset.
 - Die PDF-Standardfonts liegen einschließlich ihrer Lizenzdateien unter `public/standard_fonts/`.
+- Die pdf.js-WASM-Decoder für JBIG2, JPX und weitere PDF-Bildformate liegen einschließlich Lizenzen unter `public/pdfjs/wasm/` und werden über `wasmUrl` auch im OCR-Fallback geladen. Dadurch rendern JBIG2-Scans nicht mehr als leere Seiten.
 - TXT- und Markdown-Dateien werden direkt als Text gelesen.
 - Extrahierter Text, Seitenzahl, Verarbeitungsstatus und Fehlermeldungen werden in der Dateiliste angezeigt. Eine Textvorschau ist aufklappbar.
 - Jeder Upload erhält sofort eine eigene ID; parallele Verarbeitungen überschreiben sich nicht mehr.
@@ -17,6 +18,13 @@
 - Standard- und numerische XML-Entities werden sicher dekodiert.
 - Das alte binäre PPT-Format wird mit einem klaren Hinweis auf das PPTX-Format abgelehnt.
 - Leere Präsentationen und Präsentationen ohne extrahierbaren Text erzeugen einen Fehlerstatus.
+- Numerische Textwerte und Satzzeichen bleiben durch `parseTagValue: false` und `trimValues: false` erhalten, beispielsweise `12.` statt der Zahl `12`.
+
+## DOCX – implementiert
+
+- DOCX-Dateien werden mit JSZip gelesen; `word/document.xml` wird mit dem vorhandenen XML-Parser verarbeitet.
+- Absätze, Text-Runs, Zeilenumbrüche und Tabellenzellen werden in Dokumentreihenfolge ausgegeben. Fehlende Hauptdokumente und Dokumente ohne Text erzeugen einen sichtbaren Fehlerstatus.
+- `parseTagValue: false` verhindert die Umwandlung von Text wie `12.` in eine Zahl; `trimValues: false` erhält Leerzeichen zwischen aufeinanderfolgenden Runs.
 
 ## Schritt 5c – implementiert
 

@@ -5,6 +5,7 @@ export const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const textExtensions = new Set(["txt", "md"]);
 const imageExtensions = new Set(["png", "jpg", "jpeg", "webp"]);
 const powerpointExtensions = new Set(["ppt", "pptx"]);
+const wordExtensions = new Set(["docx"]);
 
 export function getDocumentKind(
   file: Pick<File, "name" | "type">
@@ -21,6 +22,7 @@ export function getDocumentKind(
   ) {
     return "powerpoint";
   }
+  if (wordExtensions.has(extension) || mimeType.includes("wordprocessingml")) return "word";
   if (textExtensions.has(extension) || mimeType.startsWith("text/")) return "text";
 
   return null;

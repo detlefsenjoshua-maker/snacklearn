@@ -1,7 +1,7 @@
 export type UnitDuration = 5 | 10;
 export type UnitDiagramKind = "learning-loop" | "material-flow" | "marketing-mix" | "break-even";
 
-export type DocumentKind = "pdf" | "image" | "powerpoint" | "text";
+export type DocumentKind = "pdf" | "image" | "powerpoint" | "word" | "text";
 export type DocumentStorageKind = "indexeddb" | "memory" | "localStorage";
 
 export type SubjectColor =

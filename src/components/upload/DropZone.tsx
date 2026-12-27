@@ -25,6 +25,7 @@ const ACCEPTED_TYPES = {
   "image/*": [".png", ".jpg", ".jpeg", ".webp"],
   "application/vnd.ms-powerpoint": [".ppt"],
   "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
   "text/plain": [".txt"],
   "text/markdown": [".md"],
 };
@@ -206,7 +207,7 @@ export function DropZone() {
           <>
             <p className="font-medium">VL- und Übungsfolien hierher ziehen</p>
             <p className="mt-1 text-sm text-zinc-500">
-              oder klicken zum Auswählen – PDF, TXT, MD, PPT, PPTX, PNG, JPG; maximal 15 MB
+              oder klicken zum Auswählen – PDF, TXT, MD, PPT, PPTX, DOCX, PNG, JPG; maximal 15 MB
             </p>
             <p className="mt-2 text-xs text-zinc-400">
               Verarbeitung und Dokumentenablage erfolgen lokal. Es findet keine KI-Generierung statt.

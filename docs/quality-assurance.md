@@ -2,10 +2,10 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **81 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **86 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
-- Dokumentvalidierung, Text-/PPTX-Verarbeitung, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
+- Dokumentvalidierung, Text-/PPTX-/DOCX-Verarbeitung, lokale PDF-WASM-Decoder, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
 - Validierte Storage-Events, tabübergreifender Datenvergleich und Dokument-Konflikterkennung
 - Kursvertrag, deterministischer Fake-Provider, atomare Materialisierung und validierte manuelle Quizfragen
 - Lernfortschritt, aktive Zeit, sekündlich aktualisierte Fälligkeit, Snack Hop, Klausurplanung und Lernmedien

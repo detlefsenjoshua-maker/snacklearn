@@ -27,7 +27,7 @@ Die Header wurden zusätzlich über einen echten Loopback-Next.js-Server geprüf
 
 | Risiko | Aktueller Stand | Vor Produktivbeta erforderlich |
 | --- | --- | --- |
-| Nicht vertrauenswürdige PDF-, PPTX-, Bild- und OCR-Eingaben | Parser verarbeiten komplexe Formate; 15-MB-Limit, aber keine seiten-/zeitbasierten Verarbeitungslimits | Parser aktuell halten, Seiten-/Zeitlimits und Abbruchpfade testen, externe Security-Prüfung |
+| Nicht vertrauenswürdige PDF-, PPTX-, DOCX-, Bild- und OCR-Eingaben | Parser verarbeiten komplexe Formate; 15-MB-Limit, aber keine seiten-/zeitbasierten Verarbeitungslimits | Parser aktuell halten, Seiten-/Zeitlimits und Abbruchpfade testen, externe Security-Prüfung |
 | XSS und Dritte-Bibliotheken | React-Escaping und statische Musterprüfung; keine globale CSP | Nonce-/hashbasierte CSP mit Next.js, OCR-, PDF- und Worker-Anforderungen testen |
 | Authentifizierung und Autorisierung | `/api/state` prüft die Session; der Proxy ist noch keine vollständige Seitenautorisierung | Schritt 4c mit produktivem Supabase, geschützten Seiten, RLS- und Integrationstests abschließen |
 | Brute Force, Rate Limits und Missbrauch | Keine eigene produktive Rate-Limit-/Monitoring-Schicht | Provider-Limits, Login-Schutz, Missbrauchsfälle und Alerting konfigurieren und testen |

@@ -1,4 +1,5 @@
 import type { DocumentKind } from "../types";
+import { extractDocxText } from "./docx";
 import { EmptyPdfTextError, extractPdfText } from "./pdf";
 import { extractPptxText } from "./pptx";
 import type { PdfOcrOptions } from "./pdf-ocr";
@@ -54,6 +55,10 @@ export async function processDocumentFile(
     const { extractImageText } = await import("./ocr");
     const extractedText = await extractImageText(file, options.ocr);
     return { extractedText };
+  }
+
+  if (kind === "word") {
+    return await extractDocxText(file);
   }
 
   if (file.name.toLowerCase().endsWith(".ppt")) {

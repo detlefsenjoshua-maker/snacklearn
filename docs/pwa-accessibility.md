@@ -13,7 +13,7 @@ Die statischen Marker sind testen. Ein vollständiger WCAG-Audit mit Screenreade
 
 ## Schritt 9b – Offline und Installation
 
-`public/sw.js` verwendet `snacklearn-v3` und drei klar getrennte Regeln:
+`public/sw.js` verwendet `snacklearn-v4` und drei klar getrennte Regeln:
 
 1. **API-Bypass:** Same-Origin-Pfade unter `/api/` werden nicht mit `respondWith` oder einem Cache behandelt. State-Daten werden nicht in den Service-Worker-Cache geschrieben.
 2. **Navigation:** Network First mit Cache-Aktualisierung bei erfolgreichen Same-Origin-Antworten. Bei Netzwerkfehler wird die angefragte Seite unter Ignore-Search oder die Startseite aus dem Cache geliefert.

@@ -81,6 +81,8 @@ export function parseSlideXml(xml: string, parser?: XMLParser): string {
     new XMLParser({
       ignoreAttributes: false,
       processEntities: false,
+      parseTagValue: false,
+      trimValues: false,
     });
   const parsed = xmlParser.parse(xml) as unknown;
   return collectXmlText(parsed).join(" ").replace(/\s+/g, " ").trim();
@@ -103,6 +105,8 @@ export async function extractPptxText(file: File): Promise<ExtractedPptx> {
   const parser = new XMLParser({
     ignoreAttributes: false,
     processEntities: false,
+    parseTagValue: false,
+    trimValues: false,
   });
   const slides: { number: number; text: string }[] = [];
 

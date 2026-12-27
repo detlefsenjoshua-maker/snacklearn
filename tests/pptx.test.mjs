@@ -15,6 +15,7 @@ function slideXml(text) {
 test("dekodiert Standard- und numerische XML-Entities", () => {
   assert.equal(decodeXmlEntities("Hallo &amp; &#65; &#x42;"), "Hallo & A B");
   assert.equal(parseSlideXml(slideXml("Hallo &amp; &#65;")), "Hallo & A");
+  assert.equal(parseSlideXml(slideXml("12.")), "12.");
 });
 
 test("liest PPTX-Folien in numerischer Reihenfolge", async () => {

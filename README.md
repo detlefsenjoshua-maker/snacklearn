@@ -6,7 +6,7 @@ Lernplattform für **BWL** – eigene Inhalte manuell in kurzen Häppchen (5/10 
 
 - **Dashboard** – Tagesziel mit tatsächlich gemessener aktiver Lernzeit, Wochenübersicht, adaptivem Fachfortschritt, fälligen Wiederholungen und Terminen
 - **Fächer** – BWL-Fächer mit transparenter Fortschritts-Skala **1–10 in 0,5er-Schritten**
-- **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen profilbezogen in IndexedDB
+- **Upload** – Drag & Drop mit Validierung; PDF, Text, PPTX, DOCX und Bilder werden lokal inklusive OCR verarbeitet, Originaldateien und Volltexte liegen profilbezogen in IndexedDB
 - **Lernen** – Lerneinheiten mit umschaltbarer Dauer (**5/10 Min**), Quiz mit Denkfehler-Feedback und Fehlerauswertung (**Active Recall**), Karteikarten nach **SM-2** sowie **Snack Hop** mit Countdown und XP
 - **Manuelle Lerneinheiten** – eigene Inhalte und optional eine Quizfrage pro Einheit werden ohne KI übernommen; der deterministische Kurs-Provider bleibt ausschließlich eine Testgrundlage
 - **Lernmedien** – beschriftete lokale SVG-Lernschemata und opt-in Browser-Vorlesestimme mit Pause, Stopp und Temposteuerung
@@ -76,6 +76,6 @@ Der aktuelle Arbeitsstand ist in [`TODO.md`](TODO.md) abgehakt. Die Architektur 
 
 ## Hinweis
 
-PDF-, Text- und PPTX-Dateien sowie Bilder werden bereits lokal verarbeitet,
+PDF-, Text-, PPTX- und DOCX-Dateien sowie Bilder werden bereits lokal verarbeitet,
 inklusive OCR für Bilder und PDFs ohne Textlayer. Die KI-Generierung von
 Lerneinheiten, Quizfragen und Karteikarten ist noch nicht implementiert; der validierte Provider-Vertrag und ein Fake nur für Tests sind vorbereitet. Details zur lokalen Dokumentenablage stehen in `docs/documents.md`, zu Vollbackups in `docs/full-backup.md` und zur Kurserstellung in `docs/course-generation.md`.

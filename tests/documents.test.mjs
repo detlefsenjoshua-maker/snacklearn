@@ -18,6 +18,7 @@ test("erkennt die unterstützten Dokumentgruppen", () => {
   assert.equal(getDocumentKind(file("notiz.md", "text/markdown")), "text");
   assert.equal(getDocumentKind(file("foto.png", "image/png")), "image");
   assert.equal(getDocumentKind(file("folien.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation")), "powerpoint");
+  assert.equal(getDocumentKind(file("bericht.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")), "word");
 });
 
 test("validiert leere, zu große und unbekannte Dateien", () => {

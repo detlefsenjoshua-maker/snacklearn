@@ -7,7 +7,7 @@ Diese technische Datenflussdokumentation ist **keine rechtlich geprüfte Datensc
 | Datenkategorie | Beispiele | Aktueller Speicherort und Lebensdauer |
 | --- | --- | --- |
 | Profil- und Lernmetadaten | Profilnamen, Fächer, Einheiten, Quizantworten, Fortschritt, Termine, Lernzeiten und Ziele | Zustand/localStorage im jeweiligen Browser; bis zum Löschen durch die Anwendung oder das Leeren der Browserdaten |
-| Originaldokumente | PDF, PPTX, TXT, Markdown und Bilder | Bei Verfügbarkeit IndexedDB mit profilbezogenem Schlüssel; sonst nur flüchtiger Memory-Fallback für die Browsersitzung |
+| Originaldokumente | PDF, PPTX, DOCX, TXT, Markdown und Bilder | Bei Verfügbarkeit IndexedDB mit profilbezogenem Schlüssel; sonst nur flüchtiger Memory-Fallback für die Browsersitzung |
 | Extrahierte Volltexte | OCR- und Parser-Ergebnisse | Zusammen mit dem Original in IndexedDB beziehungsweise flüchtig im Memory-Fallback |
 | Textvorschauen | Höchstens 5.000 Zeichen bei neuen Uploads | In den Metadaten und daher auch im JSON-Export |
 | JSON-Backups | Vollbackups mit allen Profilmetadaten, Originalbytes als Base64 und vollständigen Volltexten; ältere Metadaten-Backups nur mit Textvorschauen | Unverschlüsselte, vom Nutzenden heruntergeladene Datei; die Anwendung kann deren weitere Speicherung oder Weitergabe nicht kontrollieren |
@@ -17,7 +17,7 @@ Das Löschen einer Datei oder eines inaktiven Profils löscht die zugehörigen D
 
 ## Verarbeitungsflüsse
 
-1. **Upload und OCR:** Die ausgewählte Datei wird im Browser mit PDF-/PPTX-Parsern beziehungsweise lokaler Tesseract-OCR verarbeitet. Worker-, Core- und deutsche Sprachdaten werden aus dem eigenen Angebot unter `public/tesseract/` geladen. Es ist kein Dokument-Upload an einen eigenen Anwendungsserver implementiert.
+1. **Upload und OCR:** Die ausgewählte Datei wird im Browser mit PDF-/PPTX-/DOCX-Parsern beziehungsweise lokaler Tesseract-OCR verarbeitet. Worker-, Core- und deutsche Sprachdaten werden aus dem eigenen Angebot unter `public/tesseract/`, pdf.js-WASM-Decoder aus `public/pdfjs/wasm/` geladen. Es ist kein Dokument-Upload an einen eigenen Anwendungsserver implementiert.
 2. **Lernen und Export:** Quiz, Wiederholungen, Lernpläne und PDF-Erzeugung verwenden den lokalen Zustand. Die PDF-Datei wird erst auf ausdrückliche Nutzeraktion erzeugt und heruntergeladen.
 3. **Vorlesestimme:** Die Sprachausgabe ist opt-in und verwendet `speechSynthesis` des Browsers. Je nach Betriebssystem und gewählter Stimme kann die Verarbeitung lokal oder online durch den Browser-/Stimmanbieter erfolgen. Die Oberfläche kennzeichnet lokale und online Stimmen; vor Beta sind die tatsächlichen Anbieterflüsse auf Zielgeräten zu prüfen.
 4. **Service Worker:** App-Shell und statische Next-Assets werden für Offline-Nutzung zwischengespeichert. `/api/*` wird ausdrücklich umgangen; State-Antworten werden nicht vom Service Worker zwischengespeichert.

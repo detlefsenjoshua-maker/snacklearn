@@ -190,6 +190,7 @@ function isUploadedFile(value: unknown): value is UploadedFile {
       value.kind === "pdf" ||
       value.kind === "image" ||
       value.kind === "powerpoint" ||
+      value.kind === "word" ||
       value.kind === "text") &&
     isOptionalString(value.extractedText) &&
     (value.pageCount === undefined ||
