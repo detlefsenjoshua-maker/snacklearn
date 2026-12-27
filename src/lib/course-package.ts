@@ -403,3 +403,87 @@ export function planCourseImport(
     skippedAssignedFileNames,
   };
 }
+
+function exportedSubjectKey(subject: Subject): string {
+  const match = subject.id.match(
+    /^course-v1:([A-Za-z0-9][A-Za-z0-9._-]{0,79}):subject$/
+  );
+  return entityKey(match?.[1] ?? subject.id, "Der Fach-Schlüssel");
+}
+
+function exportedUnitKey(unit: LearningUnit): string {
+  const match = unit.id.match(
+    /^course-v1:[A-Za-z0-9][A-Za-z0-9._-]{0,79}:([A-Za-z0-9][A-Za-z0-9._-]{0,79}):unit$/
+  );
+  return entityKey(match?.[1] ?? unit.id, `Einheit „${unit.title}“: Der Schlüssel`);
+}
+
+export function createCoursePackage(state: AppState, selectedSubjectId: string): CoursePackage {
+  const subject = state.subjects.find((item) => item.id === selectedSubjectId);
+  if (!subject) throw new Error("Bitte wähle ein vorhandenes Fach für den Export.");
+  const selectedUnits = state.units
+    .filter((unit) => unit.subjectId === selectedSubjectId)
+    .sort((left, right) => left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id));
+  if (selectedUnits.length === 0) {
+    throw new Error(`Für „${subject.name}“ sind keine Lerneinheiten vorhanden.`);
+  }
+
+  const units = selectedUnits.map((unit): CoursePackageUnit => {
+    if (unit.imageUrl) {
+      throw new Error(`„${unit.title}“ enthält eine Bildverknüpfung, die das Kurspaket nicht unterstützt.`);
+    }
+    const questions = state.questions.filter((question) => question.unitId === unit.id);
+    const cards = state.reviewCards.filter((card) => card.unitId === unit.id);
+    if (questions.length > 1 || cards.length > 1) {
+      throw new Error(`„${unit.title}“ hat mehrere Quizfragen oder Karten. Bitte reduziere die Einheit vor dem Export auf je eine.`);
+    }
+    const question = questions[0];
+    const card = cards[0];
+    return {
+      key: exportedUnitKey(unit),
+      title: unit.title,
+      description: unit.description,
+      content: unit.content,
+      duration: unit.duration,
+      diagram: unit.diagram,
+      question: question ? {
+        question: question.question,
+        correctAnswer: question.correctAnswer,
+        wrongAnswers: [...question.wrongAnswers],
+        explanation: question.explanation,
+        misconception: question.misconception,
+      } : undefined,
+      reviewCard: card ? { front: card.front, back: card.back } : undefined,
+    };
+  });
+  const fileNames: string[] = [];
+  const seenNames = new Set<string>();
+  const sortedNames = state.files
+    .filter((file) => file.subjectId === selectedSubjectId)
+    .map((file) => file.name)
+    .sort((left, right) => left.localeCompare(right, "de-DE"));
+  for (const name of sortedNames) {
+    const key = normalized(name);
+    if (!seenNames.has(key)) {
+      seenNames.add(key);
+      fileNames.push(name);
+    }
+  }
+
+  return parseCoursePackage({
+    format: COURSE_PACKAGE_FORMAT,
+    version: COURSE_PACKAGE_VERSION,
+    subject: {
+      key: exportedSubjectKey(subject),
+      name: subject.name,
+      shortName: subject.shortName,
+      color: subject.color,
+    },
+    fileNames,
+    units,
+  });
+}
+
+export function serializeCoursePackage(state: AppState, selectedSubjectId: string): string {
+  return JSON.stringify(createCoursePackage(state, selectedSubjectId), null, 2);
+}

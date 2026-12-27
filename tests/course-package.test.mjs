@@ -3,8 +3,10 @@ import test from "node:test";
 import {
   COURSE_PACKAGE_FORMAT,
   COURSE_PACKAGE_VERSION,
+  createCoursePackage,
   parseCoursePackage,
   planCourseImport,
+  serializeCoursePackage,
 } from "../src/lib/course-package.ts";
 
 const createdAt = "2026-01-01T00:00:00.000Z";
@@ -213,4 +215,90 @@ test("blockiert eine kollidierende Einheit vor jedem teilweisen Import", () => {
   assert.equal(current.units.length, 1);
   assert.equal(current.questions.length, 0);
   assert.equal(current.reviewCards.length, 0);
+});
+
+test("Export und Import bilden einen Rundlauf mit stabilen Schlüsseln", () => {
+  const course = parseCoursePackage(validPackage());
+  const plan = planCourseImport(state(), course, createdAt);
+  const current = state({
+    subjects: [plan.subject],
+    units: plan.units.map((unit) => ({ ...unit, completed: true, completedAt: createdAt })),
+    questions: plan.questions,
+    reviewCards: plan.reviewCards.map((card) => ({
+      ...card,
+      repetitions: 4,
+      interval: 20,
+      nextReviewDate: "2027-01-01T00:00:00.000Z",
+    })),
+    files: [
+      file("free", "free.txt", plan.subjectId),
+      file("assigned", "assigned.txt", "other"),
+    ],
+    sessions: [{ id: "private-session", date: createdAt, durationMinutes: 30, unitsCompleted: 1 }],
+    quizAttempts: [{ id: "private-attempt", questionId: plan.questions[0].id, unitId: plan.units[0].id }],
+  });
+  const serialized = serializeCoursePackage(current, plan.subjectId);
+  const exported = parseCoursePackage(serialized);
+  assert.equal(exported.subject.key, "demo");
+  assert.deepEqual(exported.units.map((unit) => unit.key), ["one", "two"]);
+  assert.deepEqual(exported.fileNames, ["free.txt"]);
+  assert.deepEqual(exported.units, course.units);
+  assert.ok(!serialized.includes("private-session"));
+  assert.ok(!serialized.includes("private-attempt"));
+  assert.ok(!serialized.includes("completedAt"));
+  assert.ok(!serialized.includes("nextReviewDate"));
+  assert.ok(!serialized.includes("assigned.txt"));
+
+  const restored = planCourseImport(state(), exported, createdAt);
+  assert.equal(restored.subjectId, plan.subjectId);
+  assert.deepEqual(restored.units.map((unit) => unit.id), plan.units.map((unit) => unit.id));
+  assert.deepEqual(restored.questions.map((question) => question.id), plan.questions.map((question) => question.id));
+  assert.deepEqual(restored.reviewCards.map((card) => card.id), plan.reviewCards.map((card) => card.id));
+});
+
+test("Export verwendet technische IDs manueller Inhalte als gültige Schlüssel", () => {
+  const manualSubject = subject("manual-subject", "Manuelles Fach");
+  const current = state({
+    subjects: [manualSubject],
+    units: [{
+      id: "manual-unit",
+      subjectId: manualSubject.id,
+      title: "Manuelle Einheit",
+      description: "",
+      content: "Inhalt",
+      duration: 5,
+      createdAt,
+      completed: false,
+    }],
+  });
+  const exported = createCoursePackage(current, manualSubject.id);
+  assert.equal(exported.subject.key, "manual-subject");
+  assert.equal(exported.units[0].key, "manual-unit");
+});
+
+test("Export bricht ohne Einheiten sowie bei mehreren Fragen oder Karten ab", () => {
+  const empty = state({ subjects: [subject("empty", "Leer")] });
+  assert.throws(() => createCoursePackage(empty, "empty"), /keine Lerneinheiten/);
+
+  const course = parseCoursePackage(validPackage());
+  const plan = planCourseImport(state(), course, createdAt);
+  const multiple = state({
+    subjects: [plan.subject],
+    units: plan.units,
+    questions: [...plan.questions, { ...plan.questions[0], id: "second-question" }],
+    reviewCards: plan.reviewCards,
+  });
+  assert.throws(() => createCoursePackage(multiple, plan.subjectId), /mehrere Quizfragen oder Karten/);
+});
+
+test("Export verweigert nicht unterstützte Bildverknüpfungen statt Inhalte zu verlieren", () => {
+  const course = parseCoursePackage(validPackage());
+  const plan = planCourseImport(state(), course, createdAt);
+  const current = state({
+    subjects: [plan.subject],
+    units: plan.units.map((unit, index) => index === 0 ? { ...unit, imageUrl: "/private.png" } : unit),
+    questions: plan.questions,
+    reviewCards: plan.reviewCards,
+  });
+  assert.throws(() => createCoursePackage(current, plan.subjectId), /Bildverknüpfung/);
 });

@@ -4,6 +4,7 @@ import { useAppStore } from "@/lib/store";
 import { SubjectCard } from "@/components/faecher/SubjectCard";
 import { AddSubjectForm } from "@/components/faecher/AddSubjectForm";
 import { CourseImport } from "@/components/faecher/CourseImport";
+import { CourseExport } from "@/components/faecher/CourseExport";
 
 export default function FaecherPage() {
   const subjects = useAppStore((s) => s.subjects);
@@ -24,7 +25,10 @@ export default function FaecherPage() {
         ))}
         <AddSubjectForm />
       </div>
-      <CourseImport />
+      <div className="grid gap-6 xl:grid-cols-2">
+        <CourseExport />
+        <CourseImport />
+      </div>
     </div>
   );
 }
