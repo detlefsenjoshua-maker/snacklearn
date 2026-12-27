@@ -13,7 +13,7 @@ Die statischen Marker sind testen. Ein vollständiger WCAG-Audit mit Screenreade
 
 ## Schritt 9b – Offline und Installation
 
-`public/sw.js` verwendet `snacklearn-v8` und drei klar getrennte Regeln:
+`public/sw.js` verwendet `snacklearn-v9` und drei klar getrennte Regeln:
 
 1. **API-Bypass:** Same-Origin-Pfade unter `/api/` werden nicht mit `respondWith` oder einem Cache behandelt. State-Daten werden nicht in den Service-Worker-Cache geschrieben.
 2. **Navigation:** Network First mit Cache-Aktualisierung bei erfolgreichen Same-Origin-Antworten. Bei Netzwerkfehler wird die angefragte Seite unter Ignore-Search oder die Startseite aus dem Cache geliefert.
@@ -32,7 +32,7 @@ Bei der Installation werden die Anwendungsrouten, das Manifest, die Icons und re
 
 ## Verifikation
 
-Gesamtstand: **108 erfolgreiche Tests**. Darunter Manifest- und PNG-Prüfung, Service-Worker-Syntax und Routen, ein VM-Verhaltenstest für API-Bypass und Offline-Navigation sowie statische Prüfungen für Skip-Link, Fokus, Reduced Motion, Tab-Tastatur und plattformabhängige Installationshinweise. Lint und Produktions-Build sind erfolgreich.
+Gesamtstand: **112 erfolgreiche Tests**. Darunter Manifest- und PNG-Prüfung, Service-Worker-Syntax und Routen, ein VM-Verhaltenstest für API-Bypass und Offline-Navigation sowie statische Prüfungen für Skip-Link, Fokus, Reduced Motion, Tab-Tastatur und plattformabhängige Installationshinweise. Lint und Produktions-Build sind erfolgreich.
 
 Ein echter Chromium-Lauf auf `127.0.0.1:3172` besuchte zunächst alle App-Shell-Routen online und prüfte den damaligen Cache `snacklearn-v3`. Danach waren Offline-Reload von `/lernen`, das Anlegen einer manuellen Einheit, ein TXT-Upload mit lokaler Verarbeitung und ein Vollbackup einschließlich Originalbytes erfolgreich. `/api/state` war weder im Cache noch offline über den Service Worker abrufbar; es gab keine Seitenfehler.
 

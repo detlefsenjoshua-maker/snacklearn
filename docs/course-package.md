@@ -1,8 +1,8 @@
-# Privates Kurspaket importieren
+# Private Kurspakete importieren und exportieren
 
 ## Zweck und Datenschutz
 
-**Fächer → Kurspaket importieren** ergänzt ein JSON-Kurspaket im aktiven Lernprofil. Der Import ersetzt kein Backup und löscht keine vorhandenen Inhalte. Er ist von der Vollbackup-Wiederherstellung unter **Einstellungen** getrennt.
+**Fächer → Kurspaket importieren** ergänzt ein JSON-Kurspaket im aktiven Lernprofil. **Fächer → Kurspaket exportieren** erstellt aus einem ausgewählten Fach eine neue private JSON-Datei. Beide Funktionen ersetzen kein Vollbackup und sind von der Vollbackup-Wiederherstellung unter **Einstellungen** getrennt.
 
 Das Format enthält ausschließlich Fachmetadaten, Lerneinheiten, optionale Quizfragen, optionale Wiederholungskarten und Dateinamen für die Fachzuordnung. Originaldateien, Base64-Daten und Dokument-Volltexte sind nicht vorgesehen; unbekannte Felder werden strikt abgelehnt. Kurspakete sind nicht verschlüsselt und sollten wie andere private Lerndaten behandelt werden.
 
@@ -53,6 +53,14 @@ Schlüssel dürfen Buchstaben, Ziffern, Punkt, Bindestrich und Unterstrich entha
 }
 ```
 
+## Exportverhalten
+
+- Die Fachauswahl exportiert nur Einheiten des ausgewählten Fachs sowie deren Quizfragen und Wiederholungskarten. Aufsteigend sortiert werden Erstellungszeitpunkt und ID; Dateinamen werden alphabetisch und ohne Duplikate übernommen.
+- Exportiert werden Fachmetadaten, Titel, Beschreibungen, Inhalte, Dauer, optionale Lernschemata, Quizfragen, Kartenfragen/-antworten und die Dateinamen des Fachs.
+- Nicht exportiert werden Originaldateien, Dokument-Volltexte, Base64-Daten, Abschlussstatus, Fachfortschritt, Lernzeit, Quizversuche, Kalender, SM-2-Werte und nächste Wiederholungstermine. Der Export verändert den Store nicht.
+- Importierte Fach- und Einheitenschlüssel bleiben beim erneuten Export erhalten. Bei manuell erstellten Inhalten dienen ihre technischen IDs als gültige Schlüssel. Ein Export → Import → Export-Rundlauf bleibt dadurch inhaltsgleich.
+- Der Export validiert das Ergebnis vor dem Download mit demselben Parser wie der Import. Leere Fächer, mehr als eine Quizfrage oder Karte pro Einheit, nicht unterstützte Bildverknüpfungen und Formatgrenzverletzungen brechen ohne Download ab, statt Inhalte still zu verlieren.
+
 ## Importverhalten
 
 - Vor dem Import zeigt ein Dialog Fach und Einheitenzahl. Ein Abbruch verändert nichts.
@@ -66,6 +74,8 @@ Ein erfolgreicher technischer Import ist **keine fachliche Freigabe**. OCR-, Inh
 
 ## Verifikation
 
-Der Gesamtstand umfasst **108 Tests**, darunter Formatvalidierung, verbotene Dokumentdaten, Größenlimits, eindeutige Schlüssel und Antworten, deterministische Verknüpfungen, Dateientscheidungen und konfliktfreie Abbrüche ohne Mutation.
+Der Gesamtstand umfasst **112 Tests**, darunter Formatvalidierung, verbotene Dokumentdaten, Größenlimits, eindeutige Schlüssel und Antworten, deterministische Verknüpfungen, Dateientscheidungen, Export-/Import-Rundläufe und konfliktfreie Abbrüche ohne Mutation.
 
 Ein produktiver Chromium-Lauf auf `127.0.0.1:3182` bestand sieben Prüfpunkte mit ausschließlich synthetischen Daten: Import und Dateientscheidungen, Reload-Persistenz, Nutzbarkeit in Lernen/Quiz/Wiederholung, Wiederholungskonflikt ohne Datenänderung, Ablehnung eingebetteter Dokumentdaten vor der Bestätigung, abgebrochener Dialog ohne Datenänderung sowie 640-Pixel-Darstellung ohne Overflow. Es gab keine Seiten- oder Konsolenfehler.
+
+Ein zweiter Lauf auf `127.0.0.1:3183` bestand fünf weitere Prüfpunkte: manueller Export mit Datenminimierung, Import der heruntergeladenen Datei in ein leeres Profil, inhaltsgleicher Re-Export mit stabilen Schlüsseln, Abbruch bei mehreren Quizfragen ohne Download sowie 640-Pixel-Darstellung ohne Overflow. Auch hier gab es keine Seiten- oder Konsolenfehler und keine ISA-Inhalte.

@@ -2,13 +2,13 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **108 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **112 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
 - Dokumentvalidierung, Text-/PPTX-/DOCX-Verarbeitung, lokale PDF-WASM-Decoder, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
 - Validierte Storage-Events, tabübergreifender Datenvergleich und Dokument-Konflikterkennung
 - Kursvertrag, deterministischer Fake-Provider, atomare Materialisierung und validierte manuelle Quizfragen
-- Private Kurspakete mit strikter Formatvalidierung, deterministischen IDs, Dateizuordnung und atomaren Konfliktabbrüchen
+- Private Kurspakete mit strikter Formatvalidierung, deterministischen IDs, Dateizuordnung, datenminimiertem Export und atomaren Konfliktabbrüchen
 - Lernfortschritt, aktive Zeit, sekündlich aktualisierte Fälligkeit, Snack Hop, Klausurplanung und Lernmedien
 - Lernverwaltung mit Suche, Korrekturvalidierung, Duplikatgrenzen, abhängigen Löschungen und eindeutigen Lernplan-Quellen
 - Tarif-Features, Verfügbarkeit und Limits
@@ -35,6 +35,10 @@ Zusätzlich wurden während der Entwicklung temporäre, nicht versionierte `tsx`
 ## Kurspaket-Import – echter Browser-Test
 
 Auf Port 3182 bestand ein produktiver Chromium-Lauf sieben Prüfpunkte ausschließlich mit synthetischen Kursdaten und ohne Seiten- oder Konsolenfehler: atomarer Import mit Dateientscheidungen, Reload-Persistenz, Nutzbarkeit importierter Einheiten/Quizfragen/Karten, Wiederholungskonflikt ohne Datenänderung, Ablehnung eingebetteter Dokumentdaten vor der Bestätigung, Dialogabbruch ohne Datenänderung sowie 640-Pixel-Darstellung ohne Overflow. Es wurden keine ISA-Inhalte oder abgeleiteten ISA-Lerninhalte verwendet. Details stehen in [`docs/course-package.md`](course-package.md).
+
+## Kurspaket-Export – echter Browser-Test
+
+Auf Port 3183 bestand ein zweiter produktiver Chromium-Lauf fünf Prüfpunkte ausschließlich mit synthetischen Daten und ohne Seiten- oder Konsolenfehler: manueller Export ohne Originaldateien, Volltexte, Lernzeit, Quizversuche oder Wiederholungsplanung; Import der Datei in ein leeres Profil; inhaltsgleicher Re-Export mit stabilen Schlüsseln; Abbruch bei mehreren Quizfragen ohne Download sowie 640-Pixel-Darstellung ohne Overflow.
 
 ## Lernverwaltung – echter Browser-Test
 
