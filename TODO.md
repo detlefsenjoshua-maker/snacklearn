@@ -2,21 +2,19 @@
 
 Die Häkchen werden erst gesetzt, wenn der jeweilige Schritt implementiert und geprüft ist. Der aktuelle Stand ist ein lokaler Frontend-Prototyp; produktive Infrastruktur und externe KI-Dienste sind separat auszuweisen.
 
-## Aktuelle Roadmap: persönlicher Einzelplatz und optionale Freundesrunde
+## Roadmap: Snacklearn voll funktionsfähig
 
-- [x] **1. Persönliche Oberfläche entrümpeln** – Tarifanzeige ausgeblendet und Upload-/Lerntexte auf manuellen Workflow ohne KI umgestellt; 63 Tests, Typecheck, Lint, Build und Loopback-/Chunk-Smoke erfolgreich.
-- [x] **2a. Automatisierten Kernworkflow im Browser prüfen** – manuelle Quizfragen ergänzt, eingefrorene Fälligkeitszeit behoben und mit echtem Chromium erfolgreich getestet; 68 Tests, Typecheck, Lint, Build und E2E ohne Seiten-/Konsolenfehler. Eigene Unterlagen wurden in 2b nachgeholt.
-- [x] **2b. Kernworkflow mit eigenen Unterlagen prüfen** – alle 24 eigenen Dateien (12 PPTX, 8 PDF, 4 DOCX) in 73 Sekunden verarbeitet; 463.572 Zeichen, Original-Hashes, Reload, Vollbackup/Wiederherstellung, manueller Lernworkflow und Offline-DOCX/JBIG2-OCR erfolgreich. JBIG2-Rendering, DOCX und Office-XML-Textverluste behoben; 86 Tests, Typecheck, Lint, Build und Audit erfolgreich. Kursumfang entschieden: 21 Dateien maßgeblich; zwei Microeconomics-PDFs und die doppelte 2022-PPTX ausgenommen, Originaldateien unverändert. Vollständiges Fachreview bleibt in Schritt 6 offen.
-- [x] **3. Vollständige Sicherung und Wiederherstellung** – Vollbackup Version 2 mit allen Profilen, Originalbytes und Volltexten, validiertem Import und Legacy-Kompatibilität; 74 Tests sowie Zwei-Browser-Export-/Import-Test erfolgreich. Bereinigung verwaister Altdateien folgt in Schritt 4.
-- [x] **4. Datenverlustrisiken beheben** – explizite Tab-Konflikte mit Reload-Sicherung und Dokument-Sperre, Mutations-/Profillöschschutz, Import-Cleanup sowie Offline-Nachweis; 81 Tests, Typecheck, Lint, Build, Audit und Chromium-Läufe auf den Ports 3170–3172 erfolgreich. Eigene Geräte bleiben in Schritt 5 offen.
-- [ ] **5. Eigene Geräte und PWA testen** – macOS ausgewählt; plattformneutraler Installationshinweis und Safari-Weg „Zum Dock hinzufügen“ ergänzt. 88 Tests sowie Chromium-/WebKit-Vorprüfungen für Installationshinweise, Tastatur, Layout und Offline erfolgreich. Das echte Mac-Protokoll in `docs/macos-testing.md` mit Installation, Offline-Start, hörbarem Audio, Tastatur und Darstellung bleibt auszufüllen.
-- [ ] **6. Eigene BWL-Inhalte stichprobenartig prüfen** – Inhalte und automatisch zugeordnete Lernschemata fachlich kontrollieren.
-- [ ] **7. Vertriebsweg für Freunde entscheiden** – jeweilige lokale Installation oder gemeinsame gehostete Instanz.
-- [ ] **8. Nur bei gemeinsamem Hosting: kostenlose Freundes-Accounts absichern** – produktives Supabase/Auth/RLS, Einladungen, Löschung, Export, Datenschutz, Rate Limits und Backups.
-- [ ] **9. Geschlossene Beta mit Freunden** – Feedback auswerten und kritische Probleme beheben.
-- [ ] **10. Nur bei Bedarf später** – echte KI-Anbindung, Android-Release und öffentlicher Launch.
+**Ziel:** eine zuverlässig täglich nutzbare Lernwebsite auf macOS – mit eigenen ISA-Inhalten, sicherer Dokumentenverarbeitung, Offline-Nutzung und Backups. Die Grundversion muss ohne KI vollständig funktionieren; Pricing und Enterprise bleiben außen vor.
 
-Pricing und Enterprise sind in dieser Roadmap nicht mehr enthalten. Die vorhandene Account-Oberfläche bleibt unverändert; produktive Backend-Arbeit ist nur für eine gemeinsame gehostete Freundesnutzung erforderlich.
+**Abgeschlossene Basis:** manueller Kernworkflow, eigene Dokumente, Vollbackup/Wiederherstellung, Tab-Konflikte, Offline-Verarbeitung sowie Chromium-/WebKit-Vorprüfungen.
+
+- [x] **1. Upload zuverlässig machen** – nicht erlaubte Endungen, leere und zu große Dateien werden vor Zustand und IndexedDB mit sichtbarer Warnung abgelehnt und nicht aufgelistet; alte reine Ablehnungsmetadaten werden entfernt. Gültige Dateien aus gemischten Stapeln bleiben nutzbar, echte Verarbeitungsfehler erlaubter Formate bleiben sichtbar. 91 Tests, Typecheck, Lint, Build, Audit sowie Chromium-/WebKit-Ablehnungstests erfolgreich; gültiger Blob-Speichertest für echtes Safari bleibt in Schritt 2.
+- [ ] **2. Mac-Alltag ohne Terminal-Hürde** – einen getesteten Klick-Starter bereitstellen und Safari-/Chrome-Installation, Offline-Start, hörbares Audio, Tastatur, Darstellung und Backup-Erinnerung auf dem echten Mac abnehmen. Erledigt, wenn Starter und `docs/macos-testing.md` erfolgreich ausgefüllt sind.
+- [ ] **3. ISA-Kurs inhaltlich aufbauen** – Fach „International Standards of Auditing“ anlegen, die 21 ausgewählten Unterlagen zuordnen, OCR und Inhalte fachlich prüfen und einen zusammenhängenden manuellen Lernpfad mit Einheiten, Quiz und Wiederholungen erstellen.
+- [ ] **4. Lernverwaltung vervollständigen** – Einheiten, Fragen, Karten und Dateien suchen, filtern, korrigieren und löschen können; Duplikate erkennen sowie Fortschritt, Tagesziel und Kalender auf Durchgängigkeit prüfen. Erledigt, wenn alle normalen Inhaltskorrekturen ohne Codeeingriff möglich sind.
+- [ ] **5. Optionale KI-Generierung mit Kontrolle** – serverseitige Provider-Anbindung, Dokument- und Dauer-Auswahl, Entwurf mit Vorschau und Bearbeitung vor dem Speichern, Kosten-/Nutzungslimits, Datenschutz und manueller Fallback. Erledigt nach echtem Provider-Test mit gemessenen Kosten; für die Grundversion optional.
+- [ ] **6. Betriebsart und Freundeszugang entscheiden** – lokale Installation mit Klick-Starter oder gemeinsame gehostete Instanz wählen. Nur bei Hosting: produktives EU-Supabase, Auth/RLS, kostenlose Einladungen, Löschung, Export, Datenschutz, Rate Limits und Backups.
+- [ ] **7. Release-Qualität und geschlossene Beta** – echte Geräte-, VoiceOver-/Tastatur-, Security-, Datenschutz-, Performance-, Update- und Wiederherstellungstests sowie Fehlermonitoring. Danach geschlossene Freundes-Beta; erst nach behobenen kritischen Befunden und ausdrücklicher Freigabe veröffentlichen.
 
 ## Bisheriger Projektverlauf
 
