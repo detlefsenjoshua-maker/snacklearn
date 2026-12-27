@@ -43,6 +43,13 @@
 - Wenn IndexedDB nicht verfügbar ist, dient ein Arbeitsspeicher nur als sitzungsbezogener Fallback. Die Oberfläche warnt sichtbar; dieser Fallback ist nicht dauerhaft. Andere Speicherfehler erzeugen einen Fehlerstatus statt eines vorgetäuschten Erfolgs.
 - Die bisherige Grenze von 100.000 Zeichen wurde aus der Verarbeitung entfernt. Ein Langtext-Test mit 135.999 Zeichen und ein IndexedDB-Test mit 190.000 Zeichen bestätigen die ungekürzte Ablage. Das Upload-Limit von 15 MB und das browserabhängige IndexedDB-Kontingent bleiben bestehen.
 
+## Verifikation mit eigenen ISA-Dateien
+
+- Alle 24 bereitgestellten Dateien (12 PPTX, 8 PDF, 4 DOCX) werden im produktiven Chromium-Lauf gemeinsam verarbeitet; Original-Hashes, Volltexte, Reload-Persistenz und Vollbackup werden abgeglichen.
+- Der sechsseitige JBIG2-Isuzu-Scan liefert nach der WASM-Korrektur 9.756 OCR-Zeichen; der 36-seitige KPR-Scan liefert 48.356 Zeichen mit zwei Tesseract-Warnungen zu winzigen Zeilen.
+- Die vier DOCX-Dateien werden mit ihren Absätzen, Tabellen, Run-Leerzeichen und numerischen Satzzeichen gelesen. Wiederherstellung, Original-/TXT-Download und ein manueller Lernworkflow mit einer eigenen DOCX-Unterlage sind erfolgreich.
+- Zwei Prüfungs-PDFs enthalten Microeconomics statt Auditing; zwei „new audit report“-PPTX-Dateien haben identische extrahierte Texte. Diese inhaltlichen Kursfragen sind nicht durch einen technischen Erfolg stillschweigend als geklärt zu behandeln.
+
 ## Export, Import und Cloud-Grenze
 
 Das versionierte **Vollbackup Version 2** enthält alle Profilmetadaten, Originaldateien als Base64 und vollständige Volltexte. Der Import validiert Dokumentvollständigkeit, Namespaces, Bytegrößen und Metadaten vor der Bestätigung. Ältere Metadaten-Backups Version 1 bleiben importierbar; dabei werden vorhandene Dokumentdatensätze über ihre Profil- und Datei-IDs wieder verknüpft und fehlende als `localStorage`-Vorschau ohne Original gekennzeichnet. Der Supabase-JSONB-Gesamtzustand bleibt dagegen ohne IndexedDB-Blobs und vollständige Volltexte. Details und Grenzen stehen in `docs/full-backup.md`.

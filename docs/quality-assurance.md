@@ -49,6 +49,14 @@ Die Schritt-4-Läufe auf den Ports 3170 bis 3172 prüften zwei Tabs desselben Br
 
 Ein temporärer `tsx`-Store-Test bestätigte zusätzlich, dass das Melden eines Konflikts nicht selbst localStorage überschreibt, transiente Felder nicht persistiert werden, Mutationen während Konflikten und Profillöschung blockiert sind und Dokumente nach einem Löschkonflikt wiederhergestellt werden.
 
+## Eigene ISA-Unterlagen – Roadmap 2b
+
+- Der produktive Chromium-Lauf auf Port 3174 verarbeitet alle **24 eigenen Dateien** (12 PPTX, 8 PDF, 4 DOCX; zusammen 16,51 MiB) gemeinsam in **73 Sekunden**. Alle 24 erreichen `ready`; insgesamt werden **463.572 Zeichen** extrahiert. SHA-256-Hashes sämtlicher Originaldateien, Reload-Persistenz und alle 24 Dokumente im Vollbackup werden abgeglichen.
+- Der Lauf deckte zwei reale Verarbeitungsfehler auf: JBIG2-Scans wurden ohne die pdf.js-WASM-Decoder leer gerendert, und DOCX wurde nicht akzeptiert. Außerdem korrigieren die XML-Änderungen verlorene Satzzeichen und Leerzeichen in Office-Text-Runs.
+- Ein zweiter Lauf auf Port 3175 stellt alle 24 Dokumente in einem leeren Browserprofil mit identischen Hashes und Volltexten wieder her. DOCX-Original und TXT-Download, OCR-Volltext, eine manuell aus `Risk assessment exercise.docx` erstellte Einheit mit Quiz und Karte, ein Quiz mit 100 %, Abschluss, Reload-Persistenz und ein abschließendes Vollbackup sind erfolgreich.
+- Tesseract meldet beim 36-seitigen KPR-Scan zwei Warnungen zu winzigen Zeilen. Der Scan liefert dennoch 48.356 Zeichen; OCR-Ergebnisse bleiben vor fachlicher Verwendung zu prüfen.
+- Fachlich offen sind zwei Kursentscheidungen: `3_Exam_jan_2026 v1 correction.pdf` und `4_Exam_jan_2026 v2 correction.pdf` enthalten **Microeconomics**, und die beiden PPTX-Dateien `16 Nov 2022 new audit report` sowie `16 Nov 2023 new audit report` haben identische extrahierte Texte. Es wurden keine Nutzerdaten gelöscht; Roadmap 2b bleibt bis zur Klärung dieses Kursumfangs offen.
+
 ## HTTP-Smoke-Tests
 
 Der Produktionsbuild wurde ausschließlich auf Loopback (Ports 3162 und 3163) gestartet, beispielsweise:
@@ -61,7 +69,7 @@ Geprüft wurden `/`, `/lernen`, `/faecher`, `/kalender`, `/upload`, `/einstellun
 
 ## Nicht durch diese Tests abgedeckt
 
-- eigene Unterlagen, weitere Browser-Engines, hörbare Sprachausgabe und Screenreader
+- weitere Browser-Engines, hörbare Sprachausgabe und Screenreader
 - vollständiger WCAG-Audit und Tastaturtest mit echten Nutzenden
 - Offline-Installation und Visibility-Verhalten auf realen Android-/iOS-Geräten
 - produktives Supabase, echte KI-Anbieter, Zahlungen und Enterprise-SSO
