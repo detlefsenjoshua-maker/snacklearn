@@ -1,25 +1,51 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download, X } from "lucide-react";
+import { isMacSafari } from "@/lib/pwa-install";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+function subscribeToDisplayMode(callback: () => void): () => void {
+  const media = window.matchMedia("(display-mode: standalone)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function getSafariHintSnapshot(): boolean {
+  return isMacSafari(
+    navigator.userAgent,
+    window.matchMedia("(display-mode: standalone)").matches
+  );
+}
+
+function getServerSafariHintSnapshot(): boolean {
+  return false;
+}
+
 export function PwaInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [safariHintDismissed, setSafariHintDismissed] = useState(false);
+  const safariHint = useSyncExternalStore(
+    subscribeToDisplayMode,
+    getSafariHintSnapshot,
+    getServerSafariHintSnapshot
+  ) && !safariHintDismissed;
 
   useEffect(() => {
     const handlePrompt = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
+      setSafariHintDismissed(true);
       setMessage(null);
     };
     const handleInstalled = () => {
       setDeferredPrompt(null);
+      setSafariHintDismissed(true);
       setMessage("Snacklearn wurde installiert.");
     };
     window.addEventListener("beforeinstallprompt", handlePrompt);
@@ -42,7 +68,7 @@ export function PwaInstallPrompt() {
     }
   };
 
-  if (!deferredPrompt && !message) return null;
+  if (!deferredPrompt && !message && !safariHint) return null;
 
   return (
     <aside aria-label="App-Installation" className="fixed bottom-3 left-3 z-50 max-w-xs rounded-xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
@@ -51,13 +77,16 @@ export function PwaInstallPrompt() {
         <div>
           <h2 className="text-sm font-semibold">Snacklearn als App installieren</h2>
           <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-            Direkt über den Browser auf deinem Android-Gerät – ohne Store-Upload.
+            {safariHint && !deferredPrompt
+              ? "Auf deinem Mac über Safari: Ablage → Zum Dock hinzufügen … . Das setzt eine macOS-Version mit Web-App-Unterstützung voraus."
+              : "Direkt über den Browser auf deinem Gerät – ohne Store-Upload."}
           </p>
         </div>
         <button
           type="button"
           onClick={() => {
             setDeferredPrompt(null);
+            setSafariHintDismissed(true);
             setMessage(null);
           }}
           aria-label="Installationshinweis schließen"

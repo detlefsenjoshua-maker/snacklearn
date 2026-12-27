@@ -27,7 +27,7 @@ test("Manifest und App-Icons erfüllen die PWA-Grundlagen", () => {
 test("Service Worker ist valide und die App-Shell verweist auf vorhandene Routen", () => {
   const source = read("public/sw.js");
   new vm.Script(source);
-  assert.ok(source.includes('snacklearn-v4'));
+  assert.ok(source.includes('snacklearn-v5'));
   assert.ok(source.includes('url.pathname.startsWith("/api/")'));
   assert.ok(source.includes("Promise.allSettled"));
 
@@ -111,6 +111,14 @@ test("Layout enthält Skip-Link, Hauptlandmarke und tastaturfeste Navigation", (
   assert.ok(navbar.includes('aria-current={active ? "page" : undefined}'));
   assert.ok(styles.includes(":focus-visible"));
   assert.ok(styles.includes("prefers-reduced-motion: reduce"));
+});
+
+test("Installationshinweis ist plattformneutral und enthält den macOS-Safari-Weg", () => {
+  const source = read("src/components/pwa/PwaInstallPrompt.tsx");
+  assert.ok(!source.includes("Android-Gerät"));
+  assert.ok(source.includes("Zum Dock hinzufügen"));
+  assert.ok(source.includes("isMacSafari"));
+  assert.ok(source.includes("Direkt über den Browser auf deinem Gerät"));
 });
 
 test("Lernmodi besitzen Tab-Semantik und Tastatursteuerung", () => {

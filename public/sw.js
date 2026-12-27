@@ -1,4 +1,4 @@
-const CACHE_NAME = "snacklearn-v4";
+const CACHE_NAME = "snacklearn-v5";
 const PAGE_SHELL = ["/", "/faecher", "/lernen", "/kalender", "/upload", "/einstellungen", "/login"];
 const PUBLIC_SHELL = ["/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
 const APP_SHELL = [...PAGE_SHELL, ...PUBLIC_SHELL];
