@@ -2,12 +2,13 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **100 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **108 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
 - Dokumentvalidierung, Text-/PPTX-/DOCX-Verarbeitung, lokale PDF-WASM-Decoder, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
 - Validierte Storage-Events, tabübergreifender Datenvergleich und Dokument-Konflikterkennung
 - Kursvertrag, deterministischer Fake-Provider, atomare Materialisierung und validierte manuelle Quizfragen
+- Private Kurspakete mit strikter Formatvalidierung, deterministischen IDs, Dateizuordnung und atomaren Konfliktabbrüchen
 - Lernfortschritt, aktive Zeit, sekündlich aktualisierte Fälligkeit, Snack Hop, Klausurplanung und Lernmedien
 - Lernverwaltung mit Suche, Korrekturvalidierung, Duplikatgrenzen, abhängigen Löschungen und eindeutigen Lernplan-Quellen
 - Tarif-Features, Verfügbarkeit und Limits
@@ -30,6 +31,10 @@ git diff --check
 Beim aktuellen Stand waren alle diese Prüfungen erfolgreich; `npm audit` meldete **0 bekannte Schwachstellen** einschließlich Entwicklungsabhängigkeiten. Ein Audit prüft bekannte Pakatschwachstellen zu einem bestimmten Zeitpunkt, nicht den eigenen Code oder die Konfiguration.
 
 Zusätzlich wurden während der Entwicklung temporäre, nicht versionierte `tsx`-Integrationsskripte gegen den echten Zustand-Store und den JSON-Import ausgeführt. Sie bestätigten Profilwechsel, getrennte Lernstände und Dokumente, Upload-Sperren, Löschung sowie die Wiederverknüpfung aktiver und inaktiver Namespaces. Diese Skripte sind nicht Teil von `npm run test`.
+
+## Kurspaket-Import – echter Browser-Test
+
+Auf Port 3182 bestand ein produktiver Chromium-Lauf sieben Prüfpunkte ausschließlich mit synthetischen Kursdaten und ohne Seiten- oder Konsolenfehler: atomarer Import mit Dateientscheidungen, Reload-Persistenz, Nutzbarkeit importierter Einheiten/Quizfragen/Karten, Wiederholungskonflikt ohne Datenänderung, Ablehnung eingebetteter Dokumentdaten vor der Bestätigung, Dialogabbruch ohne Datenänderung sowie 640-Pixel-Darstellung ohne Overflow. Es wurden keine ISA-Inhalte oder abgeleiteten ISA-Lerninhalte verwendet. Details stehen in [`docs/course-package.md`](course-package.md).
 
 ## Lernverwaltung – echter Browser-Test
 
