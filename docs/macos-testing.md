@@ -1,24 +1,36 @@
-# macOS-Testprotokoll – Roadmap 5
+# macOS-Testprotokoll – Roadmap 2
 
 ## Status
 
-Die automatisierte Vorprüfung mit Chromium 161 und WebKit 27.2 auf Linux/Loopback ist erfolgreich. Sie ersetzt **keine** Installation in echtem Safari oder Chrome auf macOS und keine hörbare Prüfung der Sprachausgabe. Roadmap 5 bleibt offen, bis die folgenden Felder mit den tatsächlichen Mac-Ergebnissen ausgefüllt sind.
+Der Doppelklick-Starter hat einen realen Loopback-Test bestanden: Produktions-Build und Start, erneutes Öffnen bei laufendem Server ohne zweiten Build sowie sauberes Stoppen beim Beenden. Die vollständigen Checks mit 92 Tests, Typecheck, Lint, Produktions-Build und Audit ohne bekannte Schwachstellen sind erfolgreich. Die automatisierte Vorprüfung mit Chromium 161 und WebKit 27.2 auf Linux/Loopback ist ebenfalls erfolgreich. Beides ersetzt **keine** Ausführung des zsh-Starters, Installation in echtem Safari oder Chrome auf macOS und keine hörbare Prüfung der Sprachausgabe. Roadmap 2 bleibt offen, bis die folgenden Felder mit den tatsächlichen Mac-Ergebnissen ausgefüllt sind.
 
 ## 1. Lokale Produktionsversion starten
 
-Auf dem Mac im Terminal ausführen. Es wird nur ein Loopback-Server auf dem eigenen Rechner gestartet; kein Tunnel, Deployment oder öffentlicher Listener ist erforderlich.
+### Empfohlen: Doppelklick
+
+1. Vor Tests mit vorhandenen Daten in der bisher genutzten App unter **Einstellungen → Vollbackup exportieren** eine Sicherung herunterladen.
+2. Den aktuellen Projekt-ZIP herunterladen und entpacken.
+3. `start-macos.command` im entpackten Projektordner doppelklicken. Falls macOS den Start blockiert, die Datei mit der rechten Maustaste anklicken, **Öffnen** wählen und den Dialog bestätigen.
+4. Beim ersten Start können die Installation fehlender Abhängigkeiten und der Produktions-Build einige Minuten dauern. Danach öffnet sich Safari mit `http://127.0.0.1:3000`.
+5. Das Terminal-Fenster geöffnet lassen, solange der Server benötigt wird. Beim Schließen des Fensters oder mit `Ctrl+C` wird der lokale Server beendet. Ein erneuter Doppelklick startet ihn wieder.
+
+Es wird nur ein Loopback-Server auf dem eigenen Rechner gestartet; kein Tunnel, Deployment oder öffentlicher Listener ist erforderlich. Ist Snacklearn bereits erreichbar, öffnet der Starter die Seite nur erneut und baut nicht noch einmal.
+
+### Alternative: Terminal
+
+Im entpackten Projektordner ausführen:
 
 ```bash
-git clone https://github.com/detlefsenjoshua-maker/snacklearn.git
-cd snacklearn
-git fetch origin vibe/snacklearn-platform-e9868b
-git checkout vibe/snacklearn-platform-e9868b
 npm ci
 npm run build
 npm run start -- -H 127.0.0.1 -p 3000
 ```
 
-Bei einem bereits vorhandenen Klon nur in dessen Verzeichnis wechseln und die Git-/npm-Schritte wiederholen. Das Terminal mit dem Server geöffnet lassen. Vor Tests mit vorhandenen Daten unter **Einstellungen → Vollbackup exportieren** eine Sicherung herunterladen.
+Bei einem bereits installierten, unveränderten Projekt sind `npm ci` und `npm run build` nicht bei jedem Start nötig:
+
+```bash
+npm run start -- -H 127.0.0.1 -p 3000
+```
 
 ## 2. Online vorbereiten
 
@@ -47,11 +59,11 @@ In Safari und Chrome getrennt `http://127.0.0.1:3000` öffnen und einmal `/`, `/
 ## 4. Offline-Start
 
 1. Die sechs Routen oben auch in der frisch installierten App online öffnen, damit deren Service Worker die benötigten Assets laden kann.
-2. Den Terminal-Server mit `Ctrl+C` stoppen. Das ist ein stärkerer Test als nur das Offline-Kästchen in den Entwicklerwerkzeugen.
+2. Den Terminal-Server mit `Ctrl+C` stoppen oder das Starter-Fenster schließen. Das ist ein stärkerer Test als nur das Offline-Kästchen in den Entwicklerwerkzeugen.
 3. Die installierte App neu laden oder erneut öffnen. Erwartet werden die App-Navigation und zuvor gecachte Seiten ohne Server.
 4. Eine kurze manuelle Lerneinheit anlegen, die Seite neu laden und prüfen, ob sie erhalten bleibt. Eine kleine TXT-Datei hochladen sowie Volltext und Original-Download kontrollieren. Danach unter **Einstellungen** ein Vollbackup exportieren.
 5. `/api/*` darf nicht aus dem Cache bedient werden; ohne produktive Supabase-Konfiguration ist die State-API erwartungsgemäß nicht verfügbar.
-6. Danach den Server mit `npm run start -- -H 127.0.0.1 -p 3000` wieder starten.
+6. Danach `start-macos.command` erneut doppelklicken oder den Server mit `npm run start -- -H 127.0.0.1 -p 3000` wieder starten.
 
 ## 5. Hörbare Sprachausgabe
 
@@ -94,4 +106,4 @@ Die folgende Tabelle ausfüllen und Fehler mit Browser, Route und Reproduktionss
 | Darstellung bei 1280/800/640 und 200 % Zoom | Offen |
 | Konsolen- oder sonstige Fehler | Offen |
 
-Erst mit diesen echten Mac-Nachweisen kann Roadmap 5 bewertet und gegebenenfalls abgehakt werden.
+Erst mit diesen echten Mac-Nachweisen kann Roadmap 2 bewertet und gegebenenfalls abgehakt werden.

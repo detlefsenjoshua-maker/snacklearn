@@ -17,6 +17,15 @@ Lernplattform für **BWL** – eigene Inhalte manuell in kurzen Häppchen (5/10 
 - **Lernprofile** – lokale Erwachsenen- und Kinderprofile mit getrennten Lernständen, Zielen und Dokumenten-Namespaces; keine Zugriffskontrolle oder Kindersicherung
 - **Auth-Vorbereitung** – `/login`, Login-/Logout-Controls und geschützte `/api/state`-Route; ohne Supabase-Konfiguration bleibt die Cloud-Anbindung deaktiviert
 
+## Mac: täglich starten
+
+1. Den aktuellen Projekt-ZIP herunterladen und entpacken.
+2. `start-macos.command` doppelklicken. Falls macOS den Start blockiert, die Datei mit der rechten Maustaste anklicken und **Öffnen** wählen.
+3. Der Starter installiert fehlende Abhängigkeiten, erstellt einen Produktions-Build, startet Snacklearn ausschließlich auf `127.0.0.1` und öffnet Safari. Das Terminal-Fenster dabei geöffnet lassen; beim Schließen wird der lokale Server beendet.
+4. Bei einem bereits laufenden Server öffnet ein weiterer Doppelklick Snacklearn nur erneut, ohne noch einmal zu bauen.
+
+Die ausführliche Anleitung, die Terminal-Alternative und das noch auszufüllende Safari-/Chrome-Testprotokoll stehen in [`docs/macos-testing.md`](docs/macos-testing.md). Vor Updates mit vorhandenen Lerndaten unter **Einstellungen → Vollbackup exportieren** eine Sicherung herunterladen.
+
 ## Entwicklung
 
 ```bash
