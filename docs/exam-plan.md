@@ -16,7 +16,9 @@
 
 `ExamPlanGenerator` verändert den Store bei der Vorschau nicht. Erst **Plan speichern** ruft `replaceExamPlan` auf. Dabei werden alte Termine derselben `planId` entfernt und neue mit eindeutigen IDs eingefügt; fremde Termine bleiben unverändert. **Plan löschen** entfernt nach Rückfrage nur die generierten Termine dieser Klausur.
 
-Kalendereinträge erhalten optional `durationMinutes` und `planId`; beide Felder sind im JSON-State validiert. Manuelle Lerntermine können im Formular eine Dauer erhalten. Die Datumsauswahl verwendet lokale Kalenderdaten statt eines möglichen UTC-Tageswechsels durch `toISOString`.
+Kalendereinträge erhalten optional `durationMinutes`, `planId`, `unitId` und `reviewCardId`; diese Felder sind im JSON-State validiert. Neue Planeinträge verknüpfen über die Quellen-IDs ihre Einheit oder Karte. Beim Löschen werden nur eindeutig zugehörige generierte Termine entfernt; für ältere Einträge gilt eine enge Legacy-Zuordnung über Plan, Fach und Titel. Manuelle Lerntermine können im Formular eine Dauer erhalten und bleiben von dieser Bereinigung unberührt. Die Datumsauswahl verwendet lokale Kalenderdaten statt eines möglichen UTC-Tageswechsels durch `toISOString`.
+
+Planeinträge sind Momentaufnahmen: Nach Korrekturen an Einheiten oder Karten werden sie nicht automatisch umgeschrieben, sondern bei Bedarf über **Plan vorschlagen** und **Plan speichern** neu erzeugt. Details stehen in [`docs/learning-management.md`](learning-management.md).
 
 ## Verifikation und Grenzen
 

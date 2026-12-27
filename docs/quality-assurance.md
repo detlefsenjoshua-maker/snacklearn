@@ -2,13 +2,14 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **91 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **100 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
 - Dokumentvalidierung, Text-/PPTX-/DOCX-Verarbeitung, lokale PDF-WASM-Decoder, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
 - Validierte Storage-Events, tabübergreifender Datenvergleich und Dokument-Konflikterkennung
 - Kursvertrag, deterministischer Fake-Provider, atomare Materialisierung und validierte manuelle Quizfragen
 - Lernfortschritt, aktive Zeit, sekündlich aktualisierte Fälligkeit, Snack Hop, Klausurplanung und Lernmedien
+- Lernverwaltung mit Suche, Korrekturvalidierung, Duplikatgrenzen, abhängigen Löschungen und eindeutigen Lernplan-Quellen
 - Tarif-Features, Verfügbarkeit und Limits
 - Manifest, Service-Worker-Verhalten, App-Shell und statische Barrierefreiheitsverträge
 - Security-Header sowie statische Profil-, Upload- und manuelle Workflow-Verträge
@@ -30,6 +31,10 @@ Beim aktuellen Stand waren alle diese Prüfungen erfolgreich; `npm audit` meldet
 
 Zusätzlich wurden während der Entwicklung temporäre, nicht versionierte `tsx`-Integrationsskripte gegen den echten Zustand-Store und den JSON-Import ausgeführt. Sie bestätigten Profilwechsel, getrennte Lernstände und Dokumente, Upload-Sperren, Löschung sowie die Wiederverknüpfung aktiver und inaktiver Namespaces. Diese Skripte sind nicht Teil von `npm run test`.
 
+## Lernverwaltung – echter Browser-Test
+
+Auf Port 3181 bestand ein produktiver Chromium-Lauf 19 Prüfpunkte ohne Seiten- oder Konsolenfehler: Suche sowie Fach-, Typ- und Duplikatfilter; Korrekturen an Einheiten, Fragen und Karten; Validierungsfehler; Reload-Persistenz; einzelne und kaskadierende Löschungen; Erhalt gemessener Lernzeit und manueller Kalendertermine; gezielte Löschung verknüpfter Plantermine; Datei-Upload, IndexedDB, Dateifilter, Umbenennung und Fachwechsel; Ablehnung geänderter Dateiendungen; inhaltsgleicher Original-Download; Datei- und Fachlöschschutz; Tagesziel, Kalender und 640-Pixel-Darstellung ohne dokumentweiten Overflow. Details stehen in [`docs/learning-management.md`](learning-management.md).
+
 ## Echter Chromium-E2E-Lauf
 
 Ein temporär unter `/tmp` installiertes Playwright mit Chromium führte einen produktiven Build auf `127.0.0.1:3165` mit synthetischen Daten aus. Erfolgreich waren:
@@ -49,19 +54,19 @@ Die Schritt-4-Läufe auf den Ports 3170 bis 3172 prüften zwei Tabs desselben Br
 
 Ein temporärer `tsx`-Store-Test bestätigte zusätzlich, dass das Melden eines Konflikts nicht selbst localStorage überschreibt, transiente Felder nicht persistiert werden, Mutationen während Konflikten und Profillöschung blockiert sind und Dokumente nach einem Löschkonflikt wiederhergestellt werden.
 
-## Eigene ISA-Unterlagen – Roadmap 2b
+## Eigene ISA-Unterlagen – abgeschlossene Dokumentenprüfung
 
 - Der produktive Chromium-Lauf auf Port 3174 verarbeitet alle **24 eigenen Dateien** (12 PPTX, 8 PDF, 4 DOCX; zusammen 16,51 MiB) gemeinsam in **73 Sekunden**. Alle 24 erreichen `ready`; insgesamt werden **463.572 Zeichen** extrahiert. SHA-256-Hashes sämtlicher Originaldateien, Reload-Persistenz und alle 24 Dokumente im Vollbackup werden abgeglichen.
 - Der Lauf deckte zwei reale Verarbeitungsfehler auf: JBIG2-Scans wurden ohne die pdf.js-WASM-Decoder leer gerendert, und DOCX wurde nicht akzeptiert. Außerdem korrigieren die XML-Änderungen verlorene Satzzeichen und Leerzeichen in Office-Text-Runs.
 - Ein zweiter Lauf auf Port 3175 stellt alle 24 Dokumente in einem leeren Browserprofil mit identischen Hashes und Volltexten wieder her. DOCX-Original und TXT-Download, OCR-Volltext, eine manuell aus `Risk assessment exercise.docx` erstellte Einheit mit Quiz und Karte, ein Quiz mit 100 %, Abschluss, Reload-Persistenz und ein abschließendes Vollbackup sind erfolgreich.
 - Tesseract meldet beim 36-seitigen KPR-Scan zwei Warnungen zu winzigen Zeilen. Der Scan liefert dennoch 48.356 Zeichen; OCR-Ergebnisse bleiben vor fachlicher Verwendung zu prüfen.
-- Der Kursumfang ist durch die Nutzerentscheidung geklärt: Die zwei Microeconomics-Prüfungs-PDFs gehören nicht zum ISA-Kurs; von den zwei textidentischen „new audit report“-PPTX-Dateien ist die 2023-Version maßgeblich. Damit sind **21 der 24 Dateien** für den Kurs vorgesehen. Die Originaldateien bleiben unverändert; das vollständige Fachreview bleibt in Roadmap 6 offen.
+- Der Kursumfang ist durch die Nutzerentscheidung geklärt: Die zwei Microeconomics-Prüfungs-PDFs gehören nicht zum ISA-Kurs; von den zwei textidentischen „new audit report“-PPTX-Dateien ist die 2023-Version maßgeblich. Damit sind **21 der 24 Dateien** für den Kurs vorgesehen. Die Originaldateien bleiben unverändert; das vollständige Fachreview bleibt in Roadmap 3 offen.
 
 ## Upload-Ablehnung – echter Browser-Test
 
 Auf Port 3178 wurden alte Ablehnungsmetadaten, reine ungültige Stapel und gemischte Stapel mit TXT, JS, leerer PDF, übergroßer PDF und alter PPT in Chromium und WebKit geprüft. Ungültige Dateien erzeugten einen sichtbaren `Upload verweigert`-Hinweis, aber weder Listeneinträge noch IndexedDB-Dokumente; alte reine Ablehnungsmetadaten wurden entfernt. Chromium speicherte und lud zusätzlich die gültige TXT-Datei sowie den Reload-Zustand fehlerfrei. Ein Verarbeitungsfehler einer erlaubten PDF blieb sichtbar. WebKit bestand die Ablehnungs- und Reload-Prüfungen, zeigte aber bereits bei einem direkten, nicht app-spezifischen Blob-Test seine Linux-IndexedDB-Grenze; der gültige Blobspeichertest bleibt deshalb für echtes Safari auf dem Mac offen.
 
-## macOS-Vorprüfung – Roadmap 5
+## macOS-Vorprüfung – Roadmap 2
 
 Auf Port 3177 durchliefen Chromium 161 und WebKit 27.2 mit Cache `snacklearn-v5` ohne Seiten- oder Konsolenfehler die Online-App-Shell, plattformabhängige Installationshinweise, Skip-Link und Lern-Tab-Tastatur, die Breiten 1280/800/640 ohne dokumentweiten Overflow sowie Offline-Reload mit persistenter manueller Einheit und API-Bypass. Der Chrome-Prompt wurde synthetisch ausgelöst. Echte macOS-Installation, hörbare Sprachausgabe und physische Darstellung bleiben im auszufüllenden [`docs/macos-testing.md`](macos-testing.md) offen; WebKit unter Linux ist kein Safari-Nachweis auf einem Mac.
 
