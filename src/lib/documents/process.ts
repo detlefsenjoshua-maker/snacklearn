@@ -6,6 +6,7 @@ import type { PdfOcrOptions } from "./pdf-ocr";
 export interface DocumentProcessOptions {
   pdfWorkerSrc?: string;
   pdfStandardFontDataUrl?: string;
+  pdfWasmUrl?: string;
   ocr?: PdfOcrOptions;
 }
 
@@ -24,14 +25,20 @@ export async function processDocumentFile(
       return await extractPdfText(
         file,
         options.pdfWorkerSrc,
-        options.pdfStandardFontDataUrl
+        options.pdfStandardFontDataUrl,
+        options.pdfWasmUrl
       );
     } catch (error) {
       if (!(error instanceof EmptyPdfTextError)) {
         throw error;
       }
       const { extractScannedPdfText } = await import("./pdf-ocr");
-      return await extractScannedPdfText(file, options.ocr);
+      return await extractScannedPdfText(file, {
+        ...options.ocr,
+        workerSrc: options.pdfWorkerSrc ?? options.ocr?.workerSrc,
+        standardFontDataUrl: options.pdfStandardFontDataUrl ?? options.ocr?.standardFontDataUrl,
+        wasmUrl: options.pdfWasmUrl ?? options.ocr?.wasmUrl,
+      });
     }
   }
 

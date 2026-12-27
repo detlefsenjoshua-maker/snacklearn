@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
   getDocumentKind,
@@ -38,6 +39,15 @@ test("normalisiert PDF-Text und ignoriert Marked-Content-Einträge", () => {
     ],
   });
   assert.equal(text, "Hallo BWL Welt");
+});
+
+test("PDF-WASM-Decoder und Lizenzen sind lokal verfügbar", () => {
+  const source = readFileSync(new URL("../src/lib/documents/pdf.ts", import.meta.url), "utf8");
+  assert.match(source, /wasmUrl = "\/pdfjs\/wasm\/"/);
+  assert.match(source, /wasmUrl,/);
+  for (const asset of ["jbig2.wasm", "jbig2_nowasm_fallback.js", "openjpeg.wasm", "qcms_bg.wasm", "LICENSE_JBIG2", "LICENSE_OPENJPEG"]) {
+    assert.ok(existsSync(new URL(`../public/pdfjs/wasm/${asset}`, import.meta.url)), asset);
+  }
 });
 
 test("erhält Upload-Metadaten beim versionierten Export", () => {

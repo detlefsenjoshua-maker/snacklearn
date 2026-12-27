@@ -5,6 +5,7 @@ import { extractImageText, type OcrOptions } from "./ocr";
 export interface PdfOcrOptions extends OcrOptions {
   workerSrc?: string;
   standardFontDataUrl?: string;
+  wasmUrl?: string;
   scale?: number;
 }
 
@@ -62,7 +63,8 @@ export async function extractScannedPdfText(
   const { document, loadingTask } = await openPdfDocument(
     file,
     options.workerSrc,
-    options.standardFontDataUrl
+    options.standardFontDataUrl,
+    options.wasmUrl
   );
 
   try {

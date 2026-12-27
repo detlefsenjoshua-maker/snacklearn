@@ -32,7 +32,8 @@ export function textContentToPageText(content: { items: unknown[] }): string {
 export async function openPdfDocument(
   file: File,
   workerSrc?: string,
-  standardFontDataUrl = "/standard_fonts/"
+  standardFontDataUrl = "/standard_fonts/",
+  wasmUrl = "/pdfjs/wasm/"
 ) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc =
@@ -46,6 +47,7 @@ export async function openPdfDocument(
   const loadingTask = pdfjs.getDocument({
     data,
     standardFontDataUrl,
+    wasmUrl,
     disableFontFace: true,
   });
 
@@ -61,12 +63,14 @@ export async function openPdfDocument(
 export async function extractPdfText(
   file: File,
   workerSrc?: string,
-  standardFontDataUrl = "/standard_fonts/"
+  standardFontDataUrl = "/standard_fonts/",
+  wasmUrl = "/pdfjs/wasm/"
 ): Promise<ExtractedPdf> {
   const { document, loadingTask } = await openPdfDocument(
     file,
     workerSrc,
-    standardFontDataUrl
+    standardFontDataUrl,
+    wasmUrl
   );
 
   try {
