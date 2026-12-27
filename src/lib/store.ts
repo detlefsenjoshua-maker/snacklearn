@@ -17,6 +17,11 @@ import type {
 } from "./types";
 import { scheduleReview, type RecallRating } from "./spaced-repetition";
 import { materializeCourse, type GeneratedCourseDraft } from "./course-generation";
+import {
+  parseCoursePackage,
+  planCourseImport,
+  type CourseImportResult,
+} from "./course-package";
 import { recalculateSubjectProgress } from "./learning-progress";
 import {
   deleteUnitReferences,
@@ -99,6 +104,7 @@ interface AppStore extends AppState {
   updateReviewCard: (id: string, input: ReviewCardCorrection) => void;
   removeReviewCard: (id: string) => void;
   addGeneratedCourse: (subjectId: string, duration: UnitDuration, draft: GeneratedCourseDraft) => void;
+  importCourse: (input: unknown) => CourseImportResult;
   reviewCard: (id: string, rating: RecallRating) => void;
   recordQuizAttempt: (attempt: Omit<QuizAttempt, "id">) => void;
   addEvent: (event: Omit<CalendarEvent, "id">) => void;
@@ -639,6 +645,46 @@ export const useAppStore = create<AppStore>()(
             subjects: automaticSubjects({ ...state, units, questions, reviewCards }),
           };
         });
+      },
+
+      importCourse: (input) => {
+        if (isProcessing(get())) {
+          throw new Error("Der Kursimport ist während der Dateiverarbeitung, Profiländerung oder Konfliktklärung gesperrt.");
+        }
+        const course = parseCoursePackage(input);
+        const plan = planCourseImport(get(), course, new Date().toISOString());
+        set((state) => {
+          const subjectList = [...state.subjects, plan.subject];
+          const units = [...state.units, ...plan.units];
+          const questions = [...state.questions, ...plan.questions];
+          const reviewCards = [...state.reviewCards, ...plan.reviewCards];
+          const files = state.files.map((file) =>
+            plan.fileIds.has(file.id) ? { ...file, subjectId: plan.subjectId } : file
+          );
+          return {
+            subjects: automaticSubjects({
+              ...state,
+              subjects: subjectList,
+              units,
+              questions,
+              reviewCards,
+            }),
+            units,
+            questions,
+            reviewCards,
+            files,
+          };
+        });
+        return {
+          subjectId: plan.subjectId,
+          subjectName: plan.subjectName,
+          importedUnits: plan.importedUnits,
+          importedQuestions: plan.importedQuestions,
+          importedReviewCards: plan.importedReviewCards,
+          assignedFileCount: plan.assignedFileCount,
+          missingFileNames: plan.missingFileNames,
+          skippedAssignedFileNames: plan.skippedAssignedFileNames,
+        };
       },
 
       reviewCard: (id, rating) =>

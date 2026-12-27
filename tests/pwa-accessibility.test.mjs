@@ -27,7 +27,7 @@ test("Manifest und App-Icons erfüllen die PWA-Grundlagen", () => {
 test("Service Worker ist valide und die App-Shell verweist auf vorhandene Routen", () => {
   const source = read("public/sw.js");
   new vm.Script(source);
-  assert.ok(source.includes('snacklearn-v7'));
+  assert.ok(source.includes('snacklearn-v8'));
   assert.ok(source.includes('url.pathname.startsWith("/api/")'));
   assert.ok(source.includes("Promise.allSettled"));
 
