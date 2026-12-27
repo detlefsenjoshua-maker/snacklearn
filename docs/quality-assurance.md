@@ -2,7 +2,7 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **86 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **88 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
 - Dokumentvalidierung, Text-/PPTX-/DOCX-Verarbeitung, lokale PDF-WASM-Decoder, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
@@ -56,6 +56,10 @@ Ein temporärer `tsx`-Store-Test bestätigte zusätzlich, dass das Melden eines 
 - Ein zweiter Lauf auf Port 3175 stellt alle 24 Dokumente in einem leeren Browserprofil mit identischen Hashes und Volltexten wieder her. DOCX-Original und TXT-Download, OCR-Volltext, eine manuell aus `Risk assessment exercise.docx` erstellte Einheit mit Quiz und Karte, ein Quiz mit 100 %, Abschluss, Reload-Persistenz und ein abschließendes Vollbackup sind erfolgreich.
 - Tesseract meldet beim 36-seitigen KPR-Scan zwei Warnungen zu winzigen Zeilen. Der Scan liefert dennoch 48.356 Zeichen; OCR-Ergebnisse bleiben vor fachlicher Verwendung zu prüfen.
 - Der Kursumfang ist durch die Nutzerentscheidung geklärt: Die zwei Microeconomics-Prüfungs-PDFs gehören nicht zum ISA-Kurs; von den zwei textidentischen „new audit report“-PPTX-Dateien ist die 2023-Version maßgeblich. Damit sind **21 der 24 Dateien** für den Kurs vorgesehen. Die Originaldateien bleiben unverändert; das vollständige Fachreview bleibt in Roadmap 6 offen.
+
+## macOS-Vorprüfung – Roadmap 5
+
+Auf Port 3177 durchliefen Chromium 161 und WebKit 27.2 mit Cache `snacklearn-v5` ohne Seiten- oder Konsolenfehler die Online-App-Shell, plattformabhängige Installationshinweise, Skip-Link und Lern-Tab-Tastatur, die Breiten 1280/800/640 ohne dokumentweiten Overflow sowie Offline-Reload mit persistenter manueller Einheit und API-Bypass. Der Chrome-Prompt wurde synthetisch ausgelöst. Echte macOS-Installation, hörbare Sprachausgabe und physische Darstellung bleiben im auszufüllenden [`docs/macos-testing.md`](macos-testing.md) offen; WebKit unter Linux ist kein Safari-Nachweis auf einem Mac.
 
 ## HTTP-Smoke-Tests
 

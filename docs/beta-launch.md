@@ -26,7 +26,7 @@ Vor der Beta und nach jeder relevanten Änderung sind mindestens die tatsächlic
 
 | Prüffeld | Erforderlicher Nachweis | Status |
 | --- | --- | --- |
-| Desktop-Browser | Vor Testbeginn festgelegte Versionen von Chrome, Edge, Firefox und Safari, sofern unterstützt | Offen |
+| Desktop-Browser | macOS mit Safari und Chrome; konkrete Versionen im `docs/macos-testing.md` | WebKit-/Chromium-Vorprüfung bestanden; echte Mac-Nachweise offen |
 | Mobile Browser | Android/Chrome und iOS/Safari, sofern unterstützt; Upload, OCR, Navigation und Speicherverhalten | Offen |
 | Tastatur | Alle Abläufe ohne Maus, sichtbarer Fokus, keine Tastaturfallen, Lern-Tabs mit Pfeiltasten/Home/End | Offen |
 | Screenreader | NVDA oder JAWS, VoiceOver und TalkBack entsprechend der Support-Matrix; Namen, Rollen, Zustände und Live-Regionen | Offen |
