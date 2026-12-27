@@ -38,7 +38,8 @@ test("Upload verweigert ungültige Dateien vor Listenaufnahme und räumt alte Ab
   assert.match(dropzone, /validateUploadFiles\(acceptedFiles\)/);
   assert.match(dropzone, /Upload verweigert/);
   assert.match(dropzone, /role="alert"/);
-  assert.match(dropzone, /visibleFiles\.map/);
+  assert.match(dropzone, /const filteredFiles = visibleFiles\.filter/);
+  assert.match(dropzone, /filteredFiles\.map/);
   assert.match(dropzone, /current\.files\.filter\(isRejectedUploadMetadata\)/);
   assert.doesNotMatch(dropzone, /status: "error",\s+kind:/);
 });

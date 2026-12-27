@@ -21,6 +21,7 @@ interface SubjectCardProps {
 export function SubjectCard({ subject }: SubjectCardProps) {
   const { updateSubjectProgress, setSubjectProgressMode, removeSubject, units } = useAppStore();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const colors = colorClasses[subject.color];
 
   const subjectUnits = units.filter((u) => u.subjectId === subject.id);
@@ -30,6 +31,12 @@ export function SubjectCard({ subject }: SubjectCardProps) {
   const step = (direction: 1 | -1) => {
     const next = Math.min(10, Math.max(1, subject.progress + direction * 0.5));
     updateSubjectProgress(subject.id, next);
+  };
+
+  const handleRemove = () => {
+    const removed = removeSubject(subject.id);
+    setConfirmDelete(false);
+    setDeleteError(removed ? null : "Das Fach ist noch mit Einheiten, Karten, Dateien oder Terminen verknüpft. Verschiebe oder lösche diese Inhalte zuerst.");
   };
 
   return (
@@ -49,7 +56,7 @@ export function SubjectCard({ subject }: SubjectCardProps) {
         {confirmDelete ? (
           <div className="flex items-center gap-1">
             <button
-              onClick={() => removeSubject(subject.id)}
+              onClick={handleRemove}
               className="rounded-lg bg-rose-600 px-2 py-1 text-xs font-medium text-white hover:bg-rose-700"
             >
               Löschen
@@ -63,7 +70,10 @@ export function SubjectCard({ subject }: SubjectCardProps) {
           </div>
         ) : (
           <button
-            onClick={() => setConfirmDelete(true)}
+            onClick={() => {
+              setConfirmDelete(true);
+              setDeleteError(null);
+            }}
             className="rounded-lg p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950"
             aria-label="Fach löschen"
           >
@@ -71,6 +81,12 @@ export function SubjectCard({ subject }: SubjectCardProps) {
           </button>
         )}
       </div>
+
+      {deleteError && (
+        <p role="alert" className="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+          {deleteError}
+        </p>
+      )}
 
       <div className="mb-3">
         <div className="mb-1 flex items-center justify-between text-sm">

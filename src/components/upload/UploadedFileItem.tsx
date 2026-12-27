@@ -4,11 +4,13 @@ import { useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  Copy,
   Download,
   File as FileTypeIcon,
   FileText,
   Image as ImageIcon,
   Loader2,
+  Pencil,
   X,
 } from "lucide-react";
 import {
@@ -16,6 +18,7 @@ import {
   getDocumentText,
 } from "@/lib/documents/document-storage";
 import type { Subject, UploadedFile } from "@/lib/types";
+import { useAppStore } from "@/lib/store";
 
 const TEXT_VIEW_CHARACTERS = 50_000;
 
@@ -23,6 +26,7 @@ interface UploadedFileItemProps {
   file: UploadedFile;
   profileId: string;
   subject?: Subject;
+  duplicate?: boolean;
   onRemove: (id: string) => Promise<void>;
 }
 
@@ -55,7 +59,10 @@ function downloadBlob(blob: Blob, name: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function UploadedFileItem({ file, profileId, subject, onRemove }: UploadedFileItemProps) {
+export function UploadedFileItem({ file, profileId, subject, duplicate = false, onRemove }: UploadedFileItemProps) {
+  const { subjects, updateFile } = useAppStore();
+  const [editing, setEditing] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
   const [textOpen, setTextOpen] = useState(false);
   const [fullText, setFullText] = useState<string | null>(null);
   const [textLoading, setTextLoading] = useState(false);
@@ -101,14 +108,36 @@ export function UploadedFileItem({ file, profileId, subject, onRemove }: Uploade
     }
   };
 
+  const handleEditSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setEditError(null);
+    try {
+      updateFile(file.id, {
+        name: String(data.get("name") ?? ""),
+        subjectId: String(data.get("subjectId") ?? "") || undefined,
+      });
+      setEditing(false);
+    } catch (error) {
+      setEditError(error instanceof Error ? error.message : "Die Datei konnte nicht aktualisiert werden.");
+    }
+  };
+
   const displayedText = fullText ?? file.extractedText ?? "";
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="rounded-xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center gap-3">
         <FileIcon type={file.type} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{file.name}</p>
+          <div className="flex items-center gap-2">
+            <p className="truncate text-sm font-medium">{file.name}</p>
+            {duplicate && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                <Copy className="h-3 w-3" /> Mögliches Duplikat
+              </span>
+            )}
+          </div>
           <p className="text-xs text-zinc-500">
             {formatSize(file.size)}
             {subject ? ` · ${subject.shortName}` : ""}
@@ -131,6 +160,18 @@ export function UploadedFileItem({ file, profileId, subject, onRemove }: Uploade
           <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
         )}
         <button
+          type="button"
+          onClick={() => {
+            setEditing((current) => !current);
+            setEditError(null);
+          }}
+          className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-amber-600 dark:hover:bg-zinc-800"
+          aria-label={`Datei „${file.name}“ bearbeiten`}
+          aria-expanded={editing}
+        >
+          <Pencil className="h-4 w-4" />
+        </button>
+        <button
           onClick={() => void onRemove(file.id)}
           className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-rose-600 dark:hover:bg-zinc-800"
           aria-label="Datei entfernen"
@@ -138,6 +179,46 @@ export function UploadedFileItem({ file, profileId, subject, onRemove }: Uploade
           <X className="h-4 w-4" />
         </button>
       </div>
+
+      {editing && (
+        <form onSubmit={handleEditSubmit} className="mt-3 space-y-3 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/50">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs font-medium text-zinc-500">
+              Dateiname
+              <input
+                name="name"
+                defaultValue={file.name}
+                maxLength={255}
+                className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+                required
+              />
+            </label>
+            <label className="block text-xs font-medium text-zinc-500">
+              Fach
+              <select
+                name="subjectId"
+                defaultValue={file.subjectId ?? ""}
+                className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+              >
+                <option value="">Kein Fach</option>
+                {subjects.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="text-xs text-zinc-500">Originalbytes und Volltext bleiben unverändert. Die Dateiendung muss erhalten bleiben.</p>
+          {editError && <p role="alert" className="text-xs text-rose-600">{editError}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className="rounded-lg bg-amber-400 px-3 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-500">
+              Datei speichern
+            </button>
+            <button type="button" onClick={() => setEditing(false)} className="rounded-lg border border-zinc-300 px-3 py-2 text-xs dark:border-zinc-700">
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      )}
 
       {file.errorMessage && (
         <p role="alert" className="mt-2 text-xs text-rose-600">
@@ -223,6 +304,6 @@ export function UploadedFileItem({ file, profileId, subject, onRemove }: Uploade
           )}
         </div>
       )}
-    </div>
+    </article>
   );
 }

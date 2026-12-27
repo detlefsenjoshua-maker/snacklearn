@@ -18,6 +18,19 @@ import type {
 import { scheduleReview, type RecallRating } from "./spaced-repetition";
 import { materializeCourse, type GeneratedCourseDraft } from "./course-generation";
 import { recalculateSubjectProgress } from "./learning-progress";
+import {
+  deleteUnitReferences,
+  isReviewCardPlanEvent,
+  isUnitPlanEvent,
+  validateFileCorrection,
+  validateQuestionCorrection,
+  validateReviewCardCorrection,
+  validateUnitCorrection,
+  type FileCorrection,
+  type QuestionCorrection,
+  type ReviewCardCorrection,
+  type UnitCorrection,
+} from "./learning-management";
 import { deleteDocument, getDocument, hasDocumentConflict, saveDocument } from "./documents/document-storage";
 import { comparableAppState, dataEqual, SYNC_CONFLICT_SESSION_KEY } from "./sync";
 
@@ -73,12 +86,18 @@ interface AppStore extends AppState {
   addSubject: (subject: Omit<Subject, "id" | "createdAt">) => void;
   updateSubjectProgress: (id: string, progress: number) => void;
   setSubjectProgressMode: (id: string, mode: "manual" | "automatic") => void;
-  removeSubject: (id: string) => void;
+  removeSubject: (id: string) => boolean;
   addUnit: (unit: Omit<LearningUnit, "id" | "createdAt" | "completed">) => void;
   completeUnit: (id: string) => void;
   setUnitDuration: (id: string, duration: UnitDuration) => void;
+  updateUnit: (id: string, input: UnitCorrection) => void;
+  removeUnit: (id: string) => void;
   addQuestion: (question: Omit<QuizQuestion, "id">) => void;
+  updateQuestion: (id: string, input: QuestionCorrection) => void;
+  removeQuestion: (id: string) => void;
   addReviewCard: (card: Omit<ReviewCard, "easeFactor" | "interval" | "repetitions" | "nextReviewDate">) => void;
+  updateReviewCard: (id: string, input: ReviewCardCorrection) => void;
+  removeReviewCard: (id: string) => void;
   addGeneratedCourse: (subjectId: string, duration: UnitDuration, draft: GeneratedCourseDraft) => void;
   reviewCard: (id: string, rating: RecallRating) => void;
   recordQuizAttempt: (attempt: Omit<QuizAttempt, "id">) => void;
@@ -101,6 +120,7 @@ interface AppStore extends AppState {
         }
       | { status: "error"; errorMessage: string }
   ) => void;
+  updateFile: (id: string, input: FileCorrection) => void;
   removeFile: (id: string) => void;
   setDailyGoal: (minutes: number) => void;
   setPreferredUnitDuration: (duration: UnitDuration) => void;
@@ -453,10 +473,20 @@ export const useAppStore = create<AppStore>()(
           };
         }),
 
-      removeSubject: (id) =>
-        set((state) => ({
-          subjects: state.subjects.filter((s) => s.id !== id),
-        })),
+      removeSubject: (id) => {
+        const state = get();
+        if (
+          isProcessing(state) ||
+          state.units.some((unit) => unit.subjectId === id) ||
+          state.reviewCards.some((card) => card.subjectId === id) ||
+          state.files.some((file) => file.subjectId === id) ||
+          state.events.some((event) => event.subjectId === id)
+        ) {
+          return false;
+        }
+        set({ subjects: state.subjects.filter((subject) => subject.id !== id) });
+        return true;
+      },
 
       addUnit: (unit) =>
         set((state) => {
@@ -488,10 +518,70 @@ export const useAppStore = create<AppStore>()(
           units: state.units.map((u) => (u.id === id ? { ...u, duration } : u)),
         })),
 
+      updateUnit: (id, input) => {
+        const correction = validateUnitCorrection(input);
+        if (!get().subjects.some((subject) => subject.id === correction.subjectId)) {
+          throw new Error("Bitte wähle ein vorhandenes Fach.");
+        }
+        set((state) => {
+          const units = state.units.map((unit) =>
+            unit.id === id ? { ...unit, ...correction } : unit
+          );
+          const reviewCards = state.reviewCards.map((card) =>
+            card.unitId === id ? { ...card, subjectId: correction.subjectId } : card
+          );
+          const quizAttempts = state.quizAttempts.map((attempt) =>
+            attempt.unitId === id ? { ...attempt, subjectId: correction.subjectId } : attempt
+          );
+          return {
+            units,
+            reviewCards,
+            quizAttempts,
+            subjects: automaticSubjects({ ...state, units, reviewCards, quizAttempts }),
+          };
+        });
+      },
+
+      removeUnit: (id) =>
+        set((state) => {
+          const unit = state.units.find((item) => item.id === id);
+          const cards = state.reviewCards.filter((card) => card.unitId === id);
+          const references = deleteUnitReferences(state, id);
+          const events = state.events.filter((event) =>
+            (!unit || !isUnitPlanEvent(event, unit)) &&
+            cards.every((card) => !isReviewCardPlanEvent(event, card))
+          );
+          return {
+            ...references,
+            events,
+            subjects: automaticSubjects({ ...state, ...references }),
+          };
+        }),
+
       addQuestion: (question) =>
         set((state) => ({
           questions: [...state.questions, { ...question, id: uid() }],
         })),
+
+      updateQuestion: (id, input) => {
+        const correction = validateQuestionCorrection(input);
+        set((state) => ({
+          questions: state.questions.map((question) =>
+            question.id === id ? { ...question, ...correction } : question
+          ),
+        }));
+      },
+
+      removeQuestion: (id) =>
+        set((state) => {
+          const questions = state.questions.filter((question) => question.id !== id);
+          const quizAttempts = state.quizAttempts.filter((attempt) => attempt.questionId !== id);
+          return {
+            questions,
+            quizAttempts,
+            subjects: automaticSubjects({ ...state, questions, quizAttempts }),
+          };
+        }),
 
       addReviewCard: (card) =>
         set((state) => {
@@ -507,6 +597,27 @@ export const useAppStore = create<AppStore>()(
             },
           ];
           return { reviewCards, subjects: automaticSubjects({ ...state, reviewCards }) };
+        }),
+
+      updateReviewCard: (id, input) => {
+        const correction = validateReviewCardCorrection(input);
+        set((state) => ({
+          reviewCards: state.reviewCards.map((card) =>
+            card.id === id ? { ...card, ...correction } : card
+          ),
+        }));
+      },
+
+      removeReviewCard: (id) =>
+        set((state) => {
+          const card = state.reviewCards.find((item) => item.id === id);
+          const reviewCards = state.reviewCards.filter((item) => item.id !== id);
+          const events = state.events.filter((event) => !card || !isReviewCardPlanEvent(event, card));
+          return {
+            reviewCards,
+            events,
+            subjects: automaticSubjects({ ...state, reviewCards }),
+          };
         }),
 
       addGeneratedCourse: (subjectId, duration, draft) => {
@@ -623,6 +734,23 @@ export const useAppStore = create<AppStore>()(
             file.id === id ? { ...file, ...result } : file
           ),
         })),
+
+      updateFile: (id, input) => {
+        const current = get().files.find((file) => file.id === id);
+        if (!current) return;
+        const correction = validateFileCorrection(input, current.name);
+        if (
+          correction.subjectId &&
+          !get().subjects.some((subject) => subject.id === correction.subjectId)
+        ) {
+          throw new Error("Bitte wähle ein vorhandenes Fach.");
+        }
+        set((state) => ({
+          files: state.files.map((file) =>
+            file.id === id ? { ...file, ...correction } : file
+          ),
+        }));
+      },
 
       removeFile: (id) =>
         set((state) => ({

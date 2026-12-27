@@ -135,7 +135,9 @@ function isCalendarEvent(value: unknown): value is CalendarEvent {
     isOptionalString(value.description) &&
     (value.durationMinutes === undefined ||
       (isNumber(value.durationMinutes) && value.durationMinutes > 0)) &&
-    isOptionalString(value.planId)
+    isOptionalString(value.planId) &&
+    isOptionalString(value.unitId) &&
+    isOptionalString(value.reviewCardId)
   );
 }
 

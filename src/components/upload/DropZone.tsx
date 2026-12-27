@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import {
@@ -18,6 +18,7 @@ import {
   validateUploadFiles,
 } from "@/lib/documents/validation";
 import { useAppStore } from "@/lib/store";
+import { findLearningDuplicates, matchesLearningSearch } from "@/lib/learning-management";
 import { UploadedFileItem } from "./UploadedFileItem";
 
 const ACCEPTED_TYPES = {
@@ -40,7 +41,32 @@ export function DropZone() {
   const [subjectId, setSubjectId] = useState("");
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [uploadRejections, setUploadRejections] = useState<string[]>([]);
+  const [fileQuery, setFileQuery] = useState("");
+  const [fileSubjectFilter, setFileSubjectFilter] = useState("");
+  const [duplicatesOnly, setDuplicatesOnly] = useState(false);
   const visibleFiles = files.filter((file) => !isRejectedUploadMetadata(file));
+  const duplicates = useMemo(
+    () => findLearningDuplicates({
+      units: [],
+      questions: [],
+      reviewCards: [],
+      files: files.filter((file) => !isRejectedUploadMetadata(file)),
+    }),
+    [files]
+  );
+  const filteredFiles = visibleFiles.filter((file) => {
+    const subjectMatches = !fileSubjectFilter ||
+      (fileSubjectFilter === "unassigned" ? !file.subjectId : file.subjectId === fileSubjectFilter);
+    const subjectName = subjects.find((subject) => subject.id === file.subjectId)?.name ?? "";
+    return subjectMatches &&
+      (!duplicatesOnly || duplicates.files.has(file.id)) &&
+      matchesLearningSearch(`${file.name} ${file.type} ${subjectName}`, fileQuery);
+  });
+  const resetFileFilters = () => {
+    setFileQuery("");
+    setFileSubjectFilter("");
+    setDuplicatesOnly(false);
+  };
 
   useEffect(() => {
     const current = useAppStore.getState();
@@ -219,22 +245,75 @@ export function DropZone() {
       )}
 
       {visibleFiles.length > 0 && (
-        <div>
-          <h3 className="mb-3 text-sm font-semibold text-zinc-500">
+        <section aria-labelledby="uploaded-files-title" className="space-y-3">
+          <h3 id="uploaded-files-title" className="text-sm font-semibold text-zinc-500">
             Hochgeladene Dateien
           </h3>
-          <div className="space-y-2">
-            {visibleFiles.map((file) => (
-              <UploadedFileItem
-                key={file.id}
-                file={file}
-                profileId={activeProfileId}
-                subject={subjects.find((item) => item.id === file.subjectId)}
-                onRemove={handleRemove}
+          <div className="grid gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="block text-xs font-medium text-zinc-500">
+              Dateien durchsuchen
+              <input
+                id="file-search"
+                type="search"
+                value={fileQuery}
+                onChange={(event) => setFileQuery(event.target.value)}
+                placeholder="Dateiname oder Typ …"
+                className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
               />
-            ))}
+            </label>
+            <label className="block text-xs font-medium text-zinc-500">
+              Fachfilter
+              <select
+                id="file-subject-filter"
+                value={fileSubjectFilter}
+                onChange={(event) => setFileSubjectFilter(event.target.value)}
+                className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+              >
+                <option value="">Alle Dateien</option>
+                <option value="unassigned">Ohne Fach</option>
+                {subjects.map((subject) => (
+                  <option key={subject.id} value={subject.id}>{subject.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-end gap-2 pb-2 text-sm text-zinc-600 dark:text-zinc-300">
+              <input
+                id="file-duplicates"
+                type="checkbox"
+                checked={duplicatesOnly}
+                onChange={(event) => setDuplicatesOnly(event.target.checked)}
+                className="h-4 w-4 rounded border-zinc-300"
+              />
+              Nur Duplikate ({duplicates.files.size})
+            </label>
           </div>
-        </div>
+          <div className="flex items-center justify-between gap-3 text-xs text-zinc-500">
+            <span aria-live="polite">{filteredFiles.length} von {visibleFiles.length} Dateien</span>
+            {(fileQuery || fileSubjectFilter || duplicatesOnly) && (
+              <button type="button" onClick={resetFileFilters} className="font-medium text-amber-700 underline underline-offset-2 dark:text-amber-400">
+                Dateifilter zurücksetzen
+              </button>
+            )}
+          </div>
+          {filteredFiles.length === 0 ? (
+            <p className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
+              Keine Dateien entsprechen dieser Auswahl.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {filteredFiles.map((file) => (
+                <UploadedFileItem
+                  key={file.id}
+                  file={file}
+                  profileId={activeProfileId}
+                  subject={subjects.find((item) => item.id === file.subjectId)}
+                  duplicate={duplicates.files.has(file.id)}
+                  onRemove={handleRemove}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

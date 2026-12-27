@@ -8,9 +8,10 @@ import { AddUnitForm } from "@/components/lernen/AddUnitForm";
 import { Quiz } from "@/components/lernen/Quiz";
 import { FlashCards } from "@/components/lernen/FlashCards";
 import { SnackHop } from "@/components/lernen/SnackHop";
-import { BookOpen, Brain, Flame, Layers } from "lucide-react";
+import { LearningManager } from "@/components/lernen/LearningManager";
+import { BookOpen, Brain, Flame, Layers, Settings2 } from "lucide-react";
 
-type Tab = "einheiten" | "quiz" | "wiederholung" | "snack-hop";
+type Tab = "einheiten" | "quiz" | "wiederholung" | "snack-hop" | "verwalten";
 
 function LernenContent() {
   const searchParams = useSearchParams();
@@ -30,6 +31,7 @@ function LernenContent() {
     { id: "quiz" as Tab, label: "Quiz", icon: Brain },
     { id: "wiederholung" as Tab, label: "Wiederholung", icon: Layers },
     { id: "snack-hop" as Tab, label: "Snack Hop", icon: Flame },
+    { id: "verwalten" as Tab, label: "Verwalten", icon: Settings2 },
   ];
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, id: Tab) => {
@@ -149,6 +151,7 @@ function LernenContent() {
       {tab === "quiz" && <Quiz />}
       {tab === "wiederholung" && <FlashCards />}
       {tab === "snack-hop" && <SnackHop />}
+      {tab === "verwalten" && <LearningManager />}
       </div>
     </div>
   );

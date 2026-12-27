@@ -68,6 +68,8 @@ export interface CalendarEvent {
   description?: string;
   durationMinutes?: number;
   planId?: string;
+  unitId?: string;
+  reviewCardId?: string;
 }
 
 export type StudySessionSource = "manual" | "unit" | "quiz" | "snack-hop";

@@ -24,6 +24,8 @@ interface PlanTask {
   title: string;
   description: string;
   durationMinutes: number;
+  unitId?: string;
+  reviewCardId?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -91,6 +93,7 @@ export function buildExamPlan(input: ExamPlanInput): ExamPlanResult {
         title: `Lernen: ${unit.title}`,
         description: `Lerneinheit · ${unit.duration} Minuten`,
         durationMinutes: unit.duration,
+        unitId: unit.id,
       });
       unitIndex += 1;
     }
@@ -100,6 +103,7 @@ export function buildExamPlan(input: ExamPlanInput): ExamPlanResult {
         title: `Wiederholen: ${card.front}`,
         description: "Wiederholungskarte · 5 Minuten",
         durationMinutes: 5,
+        reviewCardId: card.id,
       });
       cardIndex += 1;
     }
@@ -141,6 +145,8 @@ export function buildExamPlan(input: ExamPlanInput): ExamPlanResult {
           description: task.description,
           durationMinutes: task.durationMinutes,
           planId: input.exam.id,
+          ...(task.unitId ? { unitId: task.unitId } : {}),
+          ...(task.reviewCardId ? { reviewCardId: task.reviewCardId } : {}),
         });
         remaining -= task.durationMinutes;
         taskIndex += 1;

@@ -166,7 +166,7 @@ test("migriert Lerntracking-Felder rückwärtskompatibel", () => {
   })), /gültigen Snacklearn-Datenstand/);
 });
 
-test("validiert Dauer und Plan-ID von Kalendereinträgen", () => {
+test("validiert Dauer, Plan-ID und Quellen-IDs von Kalendereinträgen", () => {
   const state = {
     ...emptyState,
     events: [{
@@ -177,6 +177,7 @@ test("validiert Dauer und Plan-ID von Kalendereinträgen", () => {
       type: "learning",
       durationMinutes: 25,
       planId: "exam-1",
+      unitId: "unit-1",
     }],
   };
   assert.deepEqual(parseAppState(serializeAppState(state)), state);
@@ -187,6 +188,10 @@ test("validiert Dauer und Plan-ID von Kalendereinträgen", () => {
   assert.throws(() => parseAppState(JSON.stringify({
     ...state,
     events: [{ ...state.events[0], planId: 42 }],
+  })), /gültigen Snacklearn-Datenstand/);
+  assert.throws(() => parseAppState(JSON.stringify({
+    ...state,
+    events: [{ ...state.events[0], reviewCardId: 42 }],
   })), /gültigen Snacklearn-Datenstand/);
 });
 

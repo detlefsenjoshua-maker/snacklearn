@@ -69,6 +69,12 @@ test("plant Einheiten und Wiederholungen abwechselnd vor der Klausur", () => {
     event.planId === exam.id &&
     event.type === "learning"
   ));
+  assert.deepEqual(result.events.map((event) => event.unitId ?? event.reviewCardId), [
+    "unit-1",
+    "card-1",
+    "unit-2",
+    "card-2",
+  ]);
 });
 
 test("weist nicht passende Restaufgaben ausdrücklich als Warnung aus", () => {
