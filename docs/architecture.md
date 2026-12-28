@@ -4,6 +4,8 @@
 
 Die aktuelle Anwendung ist ein Next.js-Frontend mit Zustand. Metadaten und kurze Textvorschauen werden mit `zustand/persist` im localStorage des Browsers gespeichert. Originaldateien und vollständige extrahierte Texte liegen seit Schritt 5d in IndexedDB. Beide Speicher sind geräte- und browserlokalen; Benutzerkonten, geräteübergreifende Synchronisation, zentrale Backups und ein serverseitiger Schutz vertraulicher Lernunterlagen bleiben offen.
 
+**Gewählte Betriebsart für Schritt 6:** lokale Installation auf dem eigenen Mac. Es sind keine produktive Supabase-Instanz, kein Hosting und keine zentralen Freundeskonten vorgesehen. Private Kurspakete können manuell ausgetauscht werden; Vollbackups enthalten dagegen sensible Originaldateien und Volltexte.
+
 ## Zielarchitektur
 
 1. **Next.js als Backend for Frontend**: Route Handlers oder Server Functions nehmen Anfragen entgegen. Öffentliche Schreib-Endpunkte erhalten erst nach der Authentifizierung und Autorisierung eine produktive Freigabe.
@@ -33,13 +35,13 @@ Für Schritt 4 wurde Supabase ausgewählt. Die vorbereitete Migration `supabase/
 
 Ergänzend sind lokale Browser-/Server-Clients, Login/Logout, ein Session-Proxy und eine geschützte State-API vorbereitet. Ohne Supabase-Konfiguration bleibt die API mit `503` geschlossen; die bestehende Oberfläche arbeitet weiter lokal. Der JSONB-Gesamtzustand enthält keine IndexedDB-Blobs oder Volltexte; diese benötigen den vorgesehenen Objekt-Speicher. Details und die noch offenen externen Freigaben stehen in `docs/supabase-setup.md`.
 
-## Kursgenerierung ohne Live-API
+## Lokale Kursgenerierung ohne bisherigen Live-API-Test
 
-Schritt 6a ergänzt einen providerunabhängigen Vertrag für Anfragen und Ergebnis-Drafts, strikte Ein-/Ausgabevalidierung sowie eine atomare Materialisierung in Einheiten, Quizfragen und Wiederholungskarten. Ein separater deterministischer Fake-Provider dient ausschließlich Tests und lokaler Entwicklung. Er wird nicht vom Store importiert und ist keine echte KI-Kurserstellung. Schritt 6b bleibt für Provider-Auswahl, serverseitige Authentifizierung und Autorisierung, Secrets, Rate-Limiting, Benutzereinwilligung zur Dokumentenübertragung, Ergebnisvorschau und echte Integrationstests offen. Details stehen in `docs/course-generation.md`.
+Schritt 5a ergänzt den providerunabhängigen Vertrag um eine lokale Mistral-Route, Auswahl von bis zu 21 Dokumenten, ausdrückliche Datenschutz-/Kostenbestätigung, Token-/Anfragen-/optionale USD-Limits und eine bearbeitbare Vorschau. Die Route akzeptiert nur Loopback-Hosts mit passender Origin und bleibt ohne `SNACKLEARN_LOCAL_AI=true` geschlossen. API-Schlüssel bleiben serverseitig; Originaldateien werden nicht übertragen und Dokumentnamen neutralisiert. Der ausdrücklich aktivierte Demo-Modus ignoriert Live-Zugangsdaten und führt keine externen Aufrufe aus. Schritt 5b bleibt für einen echten Provider-Test mit gemessenen Kosten sowie Authentifizierung und Ressourcen-Eigentumsprüfung für ein späteres Hosting offen. Details stehen in [`docs/ai-generation.md`](ai-generation.md) und [`docs/course-generation.md`](course-generation.md).
 
 ## Nicht Bestandteil dieses Blocks
 
-- Keine KI-Aufrufe zur Kurserstellung.
+- Keine echten KI-Aufrufe während Vorbereitung und Demo-Tests.
 - Keine produktiven Benutzerkonten oder Cloud-Synchronisation.
 - Kein Deployment und keine Veröffentlichung von Sandbox-Diensten.
 - Keine Enterprise-Infrastruktur.

@@ -2,12 +2,13 @@
 
 ## Automatisierter Stand
 
-Der aktuelle Stand umfasst **112 Tests** mit `npm run test`:
+Der aktuelle Stand umfasst **121 Tests** mit `npm run test`:
 
 - State-Codec, Legacy-Migration und relationale Profilvalidierung
 - Dokumentvalidierung, Text-/PPTX-/DOCX-Verarbeitung, lokale PDF-WASM-Decoder, profilbezogene Dokumentenspeicher, Bereinigung verwaister Dokumente und validierte Vollbackups mit Originalbytes und Volltexten
 - Validierte Storage-Events, tabübergreifender Datenvergleich und Dokument-Konflikterkennung
 - Kursvertrag, deterministischer Fake-Provider, atomare Materialisierung und validierte manuelle Quizfragen
+- Lokale Mistral-Vorbereitung mit 21-Dokumente-Grenze, Einwilligungen, Loopback-/Origin-Schutz, Kosten- und Nutzungsprüfung, Rate-Limit und No-Store
 - Private Kurspakete mit strikter Formatvalidierung, deterministischen IDs, Dateizuordnung, datenminimiertem Export und atomaren Konfliktabbrüchen
 - Lernfortschritt, aktive Zeit, sekündlich aktualisierte Fälligkeit, Snack Hop, Klausurplanung und Lernmedien
 - Lernverwaltung mit Suche, Korrekturvalidierung, Duplikatgrenzen, abhängigen Löschungen und eindeutigen Lernplan-Quellen
@@ -31,6 +32,10 @@ git diff --check
 Beim aktuellen Stand waren alle diese Prüfungen erfolgreich; `npm audit` meldete **0 bekannte Schwachstellen** einschließlich Entwicklungsabhängigkeiten. Ein Audit prüft bekannte Pakatschwachstellen zu einem bestimmten Zeitpunkt, nicht den eigenen Code oder die Konfiguration.
 
 Zusätzlich wurden während der Entwicklung temporäre, nicht versionierte `tsx`-Integrationsskripte gegen den echten Zustand-Store und den JSON-Import ausgeführt. Sie bestätigten Profilwechsel, getrennte Lernstände und Dokumente, Upload-Sperren, Löschung sowie die Wiederverknüpfung aktiver und inaktiver Namespaces. Diese Skripte sind nicht Teil von `npm run test`.
+
+## Lokale KI-Vorbereitung – echter Browser-Test im Demo-Modus
+
+Auf Port 3184 bestand ein produktiver Chromium-Lauf mit `SNACKLEARN_AI_MOCK=true` acht Prüfpunkte ausschließlich mit 21 synthetischen Dokumenten und ohne echte Mistral-Aufrufe: Konfiguration und Volltext laden, ausdrückliche Einwilligung, bearbeitbarer Demo-Entwurf, Verschieben/Validieren/atomares Speichern, Reload mit unveränderten Datei-Metadaten, Abbruch ohne POST, fehlender Volltext ohne POST, Rate-Limit und Cross-Origin-Schutz sowie 640-Pixel-Darstellung ohne Overflow. Es gab keine Seiten- oder Konsolenfehler. Separate Aufrufe bestätigten 503 ohne lokale Freigabe und 403 bei externem Host. Der echte Provider-Test mit gemessenen Kosten bleibt offen. Details stehen in [`docs/ai-generation.md`](ai-generation.md).
 
 ## Kurspaket-Import – echter Browser-Test
 

@@ -9,7 +9,7 @@ Snacklearn ist ein lokaler Frontend-Prototyp mit vorbereiteten, nicht produktiv 
 Vor dem Start einer externen Beta müssen alle für den jeweiligen Funktionsumfang relevanten Punkte erledigt und mit Version, verantwortlicher Person und Datum dokumentiert sein:
 
 - [ ] Schritt 4c: produktives EU-Supabase, entfernte Migration, Seitenautorisierung, RLS- und Auth-Integrationstests.
-- [ ] Schritt 6b, falls KI beworben oder angeboten wird: echter Provider, serverseitige Secrets, Kostenkontrolle und fachlich geprüfte Ergebnisse.
+- [ ] Schritt 5b, falls KI beworben oder angeboten wird: echter Provider, serverseitige Secrets, gemessene Kostenkontrolle und fachlich geprüfte Ergebnisse; die lokale Route nicht unverändert öffentlich bereitstellen.
 - [ ] Schritt 9c, falls eine Android-App angeboten wird: signiertes Release, Geräteprotokoll und Store-Freigaben.
 - [ ] Schritt 10c, falls Pro oder Enterprise verkauft wird: echte Abrechnung, Webhooks, Rechnungen, Verträge und serverseitige Berechtigungen.
 - [ ] BWL-Fachreview gemäß `docs/bwl-evaluation.md` ohne offene kritische inhaltliche Befunde.

@@ -74,7 +74,7 @@ Ein erfolgreicher technischer Import ist **keine fachliche Freigabe**. OCR-, Inh
 
 ## Verifikation
 
-Der Gesamtstand umfasst **112 Tests**, darunter Formatvalidierung, verbotene Dokumentdaten, Größenlimits, eindeutige Schlüssel und Antworten, deterministische Verknüpfungen, Dateientscheidungen, Export-/Import-Rundläufe und konfliktfreie Abbrüche ohne Mutation.
+Der Gesamtstand umfasst **121 Tests**, darunter Formatvalidierung, verbotene Dokumentdaten, Größenlimits, eindeutige Schlüssel und Antworten, deterministische Verknüpfungen, Dateientscheidungen, Export-/Import-Rundläufe und konfliktfreie Abbrüche ohne Mutation.
 
 Ein produktiver Chromium-Lauf auf `127.0.0.1:3182` bestand sieben Prüfpunkte mit ausschließlich synthetischen Daten: Import und Dateientscheidungen, Reload-Persistenz, Nutzbarkeit in Lernen/Quiz/Wiederholung, Wiederholungskonflikt ohne Datenänderung, Ablehnung eingebetteter Dokumentdaten vor der Bestätigung, abgebrochener Dialog ohne Datenänderung sowie 640-Pixel-Darstellung ohne Overflow. Es gab keine Seiten- oder Konsolenfehler.
 
