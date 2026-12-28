@@ -37,7 +37,7 @@ fi
 
 npm run build
 
-node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$PORT" >"$LOG_FILE" 2>&1 &
+SNACKLEARN_LOCAL_AI=true node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$PORT" >"$LOG_FILE" 2>&1 &
 SERVER_PID=$!
 
 cleanup() {

@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/api/ai/course",
+        headers: [
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+          { key: "Pragma", value: "no-cache" },
+        ],
+      },
+      {
         source: "/sw.js",
         headers: [
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },

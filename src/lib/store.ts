@@ -627,6 +627,12 @@ export const useAppStore = create<AppStore>()(
         }),
 
       addGeneratedCourse: (subjectId, duration, draft) => {
+        if (isProcessing(get())) {
+          throw new Error("Das Speichern ist während der Dateiverarbeitung, Profiländerung oder Konfliktklärung gesperrt.");
+        }
+        if (!get().subjects.some((subject) => subject.id === subjectId)) {
+          throw new Error("Das Zielfach wurde nicht gefunden. Es wurde nichts gespeichert.");
+        }
         const generated = materializeCourse({
           draft,
           subjectId,

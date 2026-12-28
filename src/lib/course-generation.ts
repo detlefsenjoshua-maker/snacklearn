@@ -8,6 +8,7 @@ import type {
 
 export const MAX_TOTAL_SOURCE_CHARACTERS = 500_000;
 export const MAX_COURSE_UNITS = 24;
+export const MAX_COURSE_SOURCE_DOCUMENTS = 21;
 
 export interface CourseSourceDocument {
   id: string;
@@ -114,9 +115,9 @@ export function parseCourseGenerationRequest(
   if (
     !Array.isArray(input.sourceDocuments) ||
     input.sourceDocuments.length === 0 ||
-    input.sourceDocuments.length > 20
+    input.sourceDocuments.length > MAX_COURSE_SOURCE_DOCUMENTS
   ) {
-    invalid("Es werden 1 bis 20 Quelldokumente benötigt.");
+    invalid(`Es werden 1 bis ${MAX_COURSE_SOURCE_DOCUMENTS} Quelldokumente benötigt.`);
   }
 
   const documentIds = new Set<string>();

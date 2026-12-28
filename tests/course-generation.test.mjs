@@ -29,7 +29,7 @@ test("validiert und normalisiert Kursanfragen", () => {
   assert.equal(parsed.sourceDocuments[0].text, "Text");
 
   assert.throws(() => parseCourseGenerationRequest({ ...request(), duration: 7 }), /Dauer/);
-  assert.throws(() => parseCourseGenerationRequest({ ...request(), sourceDocuments: [] }), /1 bis 20/);
+  assert.throws(() => parseCourseGenerationRequest({ ...request(), sourceDocuments: [] }), /1 bis 21/);
   assert.throws(
     () => parseCourseGenerationRequest({
       ...request(),

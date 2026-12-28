@@ -5,6 +5,7 @@ import { SubjectCard } from "@/components/faecher/SubjectCard";
 import { AddSubjectForm } from "@/components/faecher/AddSubjectForm";
 import { CourseImport } from "@/components/faecher/CourseImport";
 import { CourseExport } from "@/components/faecher/CourseExport";
+import { CourseGenerator } from "@/components/faecher/CourseGenerator";
 
 export default function FaecherPage() {
   const subjects = useAppStore((s) => s.subjects);
@@ -29,6 +30,7 @@ export default function FaecherPage() {
         <CourseExport />
         <CourseImport />
       </div>
+      <CourseGenerator />
     </div>
   );
 }

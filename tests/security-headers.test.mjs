@@ -27,6 +27,12 @@ test("verhindert Caching des benutzerbezogenen State-Endpunkts", async () => {
   assert.equal(headers.Pragma, "no-cache");
 });
 
+test("verhindert Caching der lokalen KI-Konfiguration und Entwürfe", async () => {
+  const headers = await headersFor("/api/ai/course");
+  assert.equal(headers["Cache-Control"], "no-store, max-age=0");
+  assert.equal(headers.Pragma, "no-cache");
+});
+
 test("erzwingt Service-Worker-Updates und beschränkt dessen Skriptquellen", async () => {
   const headers = await headersFor("/sw.js");
   assert.equal(headers["Content-Type"], "application/javascript; charset=utf-8");
